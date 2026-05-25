@@ -10,7 +10,6 @@ import io.spiffe.exception.X509SourceException;
 import io.spiffe.spiffeid.TrustDomain;
 import io.spiffe.svid.x509svid.X509Svid;
 import io.spiffe.svid.x509svid.X509SvidSource;
-
 import java.io.Closeable;
 import java.io.IOException;
 import java.time.Duration;
@@ -23,7 +22,6 @@ import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
-
 import static io.spiffe.workloadapi.internal.ThreadUtils.await;
 
 /**
@@ -40,14 +38,16 @@ import static io.spiffe.workloadapi.internal.ThreadUtils.await;
  */
 public final class DefaultX509Source implements X509Source {
 
-    private static final Logger log =
-            Logger.getLogger(DefaultX509Source.class.getName());
+    private static final Logger log = Logger.getLogger(DefaultX509Source.class.getName());
 
     private static final String TIMEOUT_SYSTEM_PROPERTY = "spiffe.newX509Source.timeout";
+
     private static final Duration DEFAULT_TIMEOUT = Duration.parse(System.getProperty(TIMEOUT_SYSTEM_PROPERTY, "PT0S"));
 
     private static final class X509Snapshot {
+
         final X509Svid svid;
+
         final X509BundleSet bundles;
 
         X509Snapshot(X509Svid svid, X509BundleSet bundles) {
@@ -59,6 +59,7 @@ public final class DefaultX509Source implements X509Source {
     private volatile X509Snapshot snapshot;
 
     private final Function<List<X509Svid>, X509Svid> picker;
+
     private final WorkloadApiClient workloadApiClient;
 
     private volatile boolean closed;
@@ -84,8 +85,7 @@ public final class DefaultX509Source implements X509Source {
      * @throws X509SourceException            if the source could not be initialized
      */
     public static DefaultX509Source newSource() throws SocketEndpointAddressException, X509SourceException {
-        X509SourceOptions x509SourceOptions = X509SourceOptions.builder().initTimeout(DEFAULT_TIMEOUT).build();
-        return newSource(x509SourceOptions);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -108,28 +108,8 @@ public final class DefaultX509Source implements X509Source {
      * @throws SocketEndpointAddressException if the address to the Workload API is not valid
      * @throws X509SourceException            if the source could not be initialized
      */
-    public static DefaultX509Source newSource(X509SourceOptions options)
-            throws SocketEndpointAddressException, X509SourceException {
-        Objects.requireNonNull(options, "options must not be null");
-
-        if (options.workloadApiClient == null) {
-            options.workloadApiClient = createClient(options);
-        }
-
-        if (options.initTimeout == null) {
-            options.initTimeout = DEFAULT_TIMEOUT;
-        }
-
-        DefaultX509Source x509Source = new DefaultX509Source(options.svidPicker, options.workloadApiClient);
-
-        try {
-            x509Source.init(options.initTimeout);
-        } catch (Exception e) {
-            x509Source.close();
-            throw new X509SourceException("Error creating X.509 source", e);
-        }
-
-        return x509Source;
+    public static DefaultX509Source newSource(X509SourceOptions options) throws SocketEndpointAddressException, X509SourceException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -140,14 +120,7 @@ public final class DefaultX509Source implements X509Source {
      */
     @Override
     public X509Svid getX509Svid() {
-        if (isClosed()) {
-            throw new IllegalStateException("X.509 SVID source is closed");
-        }
-        X509Snapshot snap = snapshot;
-        if (snap == null) {
-            throw new IllegalStateException("X.509 SVID source not initialized");
-        }
-        return snap.svid;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -159,14 +132,7 @@ public final class DefaultX509Source implements X509Source {
      */
     @Override
     public X509Bundle getBundleForTrustDomain(TrustDomain trustDomain) throws BundleNotFoundException {
-        if (isClosed()) {
-            throw new IllegalStateException("X.509 bundle source is closed");
-        }
-        X509Snapshot snap = snapshot;
-        if (snap == null) {
-            throw new IllegalStateException("X.509 bundle source not initialized");
-        }
-        return snap.bundles.getBundleForTrustDomain(trustDomain);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -176,33 +142,17 @@ public final class DefaultX509Source implements X509Source {
      */
     @Override
     public void close() {
-        if (!closed) {
-            synchronized (this) {
-                if (!closed) {
-                    try {
-                        workloadApiClient.close();
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                    closed = true;
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static WorkloadApiClient createClient(final X509SourceOptions options)
-            throws SocketEndpointAddressException {
-        DefaultWorkloadApiClient.ClientOptions clientOptions = DefaultWorkloadApiClient.ClientOptions
-                .builder()
-                .spiffeSocketPath(options.spiffeSocketPath)
-                .build();
+    private static WorkloadApiClient createClient(final X509SourceOptions options) throws SocketEndpointAddressException {
+        DefaultWorkloadApiClient.ClientOptions clientOptions = DefaultWorkloadApiClient.ClientOptions.builder().spiffeSocketPath(options.spiffeSocketPath).build();
         return DefaultWorkloadApiClient.newClient(clientOptions);
     }
 
     private void init(final Duration timeout) throws TimeoutException {
         CountDownLatch done = new CountDownLatch(1);
         setX509ContextWatcher(done);
-
         final boolean success;
         if (timeout.isZero()) {
             await(done);
@@ -217,19 +167,15 @@ public final class DefaultX509Source implements X509Source {
 
     private void setX509ContextWatcher(final CountDownLatch done) {
         workloadApiClient.watchX509Context(new Watcher<X509Context>() {
+
             @Override
             public void onUpdate(final X509Context update) {
-                String spiffeIds = update.getX509Svids().stream().map(s -> s.getSpiffeId().toString()).collect(Collectors.joining(", "));
-                log.log(Level.INFO, String.format("Received X509Context update: %s", spiffeIds));
-                setX509Context(update);
-                done.countDown();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(final Throwable error) {
-                log.log(Level.SEVERE, "Error in X509Context watcher", error);
-                done.countDown();
-                throw new WatcherException("Error in X509Context watcher", error);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
     }
@@ -241,12 +187,10 @@ public final class DefaultX509Source implements X509Source {
         } else {
             svidUpdate = picker.apply(update.getX509Svids());
         }
-
         X509BundleSet bundleSet = update.getX509BundleSet();
         if (bundleSet == null) {
             throw new IllegalArgumentException("X509Context bundle set cannot be null");
         }
-
         this.snapshot = new X509Snapshot(svidUpdate, bundleSet);
     }
 
@@ -273,14 +217,14 @@ public final class DefaultX509Source implements X509Source {
     public static class X509SourceOptions {
 
         private String spiffeSocketPath;
+
         private Duration initTimeout;
+
         private Function<List<X509Svid>, X509Svid> svidPicker;
+
         private WorkloadApiClient workloadApiClient;
 
-        public X509SourceOptions(String spiffeSocketPath,
-                                 Duration initTimeout,
-                                 Function<List<X509Svid>, X509Svid> svidPicker,
-                                 WorkloadApiClient workloadApiClient) {
+        public X509SourceOptions(String spiffeSocketPath, Duration initTimeout, Function<List<X509Svid>, X509Svid> svidPicker, WorkloadApiClient workloadApiClient) {
             this.spiffeSocketPath = spiffeSocketPath;
             this.initTimeout = initTimeout;
             this.svidPicker = svidPicker;
@@ -288,101 +232,85 @@ public final class DefaultX509Source implements X509Source {
         }
 
         public String getSpiffeSocketPath() {
-            return spiffeSocketPath;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Duration getInitTimeout() {
-            return initTimeout;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Function<List<X509Svid>, X509Svid> getSvidPicker() {
-            return svidPicker;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public WorkloadApiClient getWorkloadApiClient() {
-            return workloadApiClient;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void setSpiffeSocketPath(String spiffeSocketPath) {
-            this.spiffeSocketPath = spiffeSocketPath;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void setInitTimeout(Duration initTimeout) {
-            this.initTimeout = initTimeout;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void setSvidPicker(Function<List<X509Svid>, X509Svid> svidPicker) {
-            this.svidPicker = svidPicker;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void setWorkloadApiClient(WorkloadApiClient workloadApiClient) {
-            this.workloadApiClient = workloadApiClient;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static Builder builder() {
-            return new Builder();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static final class Builder {
+
             private String spiffeSocketPath;
+
             private Duration initTimeout;
+
             private Function<List<X509Svid>, X509Svid> svidPicker;
+
             private WorkloadApiClient workloadApiClient;
 
             public Builder spiffeSocketPath(String spiffeSocketPath) {
-                this.spiffeSocketPath = spiffeSocketPath;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder initTimeout(Duration initTimeout) {
-                this.initTimeout = initTimeout;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder svidPicker(Function<List<X509Svid>, X509Svid> svidPicker) {
-                this.svidPicker = svidPicker;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder workloadApiClient(WorkloadApiClient workloadApiClient) {
-                this.workloadApiClient = workloadApiClient;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public X509SourceOptions build() {
-                return new X509SourceOptions(
-                        spiffeSocketPath,
-                        initTimeout,
-                        svidPicker,
-                        workloadApiClient
-                );
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) return true;
-            if (!(o instanceof X509SourceOptions)) return false;
-            X509SourceOptions that = (X509SourceOptions) o;
-            return Objects.equals(spiffeSocketPath, that.spiffeSocketPath) &&
-                    Objects.equals(initTimeout, that.initTimeout) &&
-                    Objects.equals(svidPicker, that.svidPicker) &&
-                    Objects.equals(workloadApiClient, that.workloadApiClient);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(spiffeSocketPath, initTimeout, svidPicker, workloadApiClient);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "X509SourceOptions(" +
-                    "spiffeSocketPath='" + spiffeSocketPath + '\'' +
-                    ", initTimeout=" + initTimeout +
-                    ", svidPicker=" + svidPicker +
-                    ", workloadApiClient=" + workloadApiClient +
-                    ')';
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

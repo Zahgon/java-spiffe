@@ -8,7 +8,6 @@ import io.spiffe.spiffeid.SpiffeIdUtils;
 import io.spiffe.workloadapi.DefaultX509Source;
 import io.spiffe.workloadapi.X509Source;
 import org.apache.commons.lang3.StringUtils;
-
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
 import java.io.IOException;
@@ -20,7 +19,6 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
 import static io.spiffe.provider.SpiffeProviderConstants.SSL_SPIFFE_ACCEPT_PROPERTY;
 
 /**
@@ -29,8 +27,7 @@ import static io.spiffe.provider.SpiffeProviderConstants.SSL_SPIFFE_ACCEPT_PROPE
  */
 public class SpiffeSslSocketFactory extends SSLSocketFactory {
 
-    private static final Logger log =
-            Logger.getLogger(SpiffeSslSocketFactory.class.getName());
+    private static final Logger log = Logger.getLogger(SpiffeSslSocketFactory.class.getName());
 
     private final SSLSocketFactory delegate;
 
@@ -50,25 +47,20 @@ public class SpiffeSslSocketFactory extends SSLSocketFactory {
      * @throws KeyManagementException   if there is a problem initializing the SSL context
      * @throws X509SourceException if there is a problem creating the source of X.509 certificates
      * @throws SocketEndpointAddressException if there is a problem connecting to the local SPIFFE socket
-     *
      */
     public SpiffeSslSocketFactory() throws SocketEndpointAddressException, X509SourceException, NoSuchAlgorithmException, KeyManagementException {
         log.log(Level.INFO, "Creating SpiffeSslSocketFactory");
-
         SSLContext sslContext;
         Supplier<Set<SpiffeId>> acceptedSpiffeIds;
         SslContextOptions options;
-
         X509Source x509source = DefaultX509Source.newSource();
         String envProperty = EnvironmentUtils.getProperty(SSL_SPIFFE_ACCEPT_PROPERTY);
-
         if (StringUtils.isNotBlank(envProperty)) {
             acceptedSpiffeIds = () -> SpiffeIdUtils.toSetOfSpiffeIds(envProperty, ',');
             options = SslContextOptions.builder().acceptedSpiffeIdsSupplier(acceptedSpiffeIds).x509Source(x509source).build();
         } else {
             options = SslContextOptions.builder().acceptAnySpiffeId().x509Source(x509source).build();
         }
-
         sslContext = SpiffeSslContextFactory.getSslContext(options);
         delegate = sslContext.getSocketFactory();
     }
@@ -80,8 +72,7 @@ public class SpiffeSslSocketFactory extends SSLSocketFactory {
      * @throws NoSuchAlgorithmException if there is a problem creating the SSL context
      * @throws KeyManagementException if there is a problem initializing the SSL context
      */
-    public SpiffeSslSocketFactory(final SslContextOptions contextOptions)
-            throws KeyManagementException, NoSuchAlgorithmException {
+    public SpiffeSslSocketFactory(final SslContextOptions contextOptions) throws KeyManagementException, NoSuchAlgorithmException {
         final SSLContext sslContext = SpiffeSslContextFactory.getSslContext(contextOptions);
         delegate = sslContext.getSocketFactory();
     }
@@ -92,41 +83,41 @@ public class SpiffeSslSocketFactory extends SSLSocketFactory {
 
     @Override
     public String[] getDefaultCipherSuites() {
-        return delegate.getDefaultCipherSuites();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String[] getSupportedCipherSuites() {
-        return delegate.getSupportedCipherSuites();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Socket createSocket(Socket socket, String s, int i, boolean b) throws IOException {
-        return delegate.createSocket(socket, s, i, b);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Socket createSocket(String s, int i) throws IOException {
-        return delegate.createSocket(s, i);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Socket createSocket(String s, int i, InetAddress inetAddress, int i1) throws IOException {
-        return delegate.createSocket(s, i, inetAddress, i1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Socket createSocket(InetAddress inetAddress, int i) throws IOException {
-        return delegate.createSocket(inetAddress, i);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Socket createSocket(InetAddress inetAddress, int i, InetAddress inetAddress1, int i1) throws IOException {
-        return delegate.createSocket(inetAddress, i, inetAddress1, i1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Socket createSocket() throws IOException {
-        return delegate.createSocket();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -6,7 +6,6 @@ import io.spiffe.exception.BundleNotFoundException;
 import io.spiffe.internal.CertificateUtils;
 import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.spiffeid.TrustDomain;
-
 import java.security.cert.CertPathValidatorException;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
@@ -21,8 +20,7 @@ import java.util.logging.Logger;
  */
 public final class X509SvidValidator {
 
-    private static final Logger log =
-            Logger.getLogger(X509SvidValidator.class.getName());
+    private static final Logger log = Logger.getLogger(X509SvidValidator.class.getName());
 
     private X509SvidValidator() {
     }
@@ -36,21 +34,8 @@ public final class X509SvidValidator {
      * @throws BundleNotFoundException if no X.509 bundle for the trust domain could be found in the X.509 bundle source
      * @throws NullPointerException    if the given chain or 509BundleSource are null
      */
-    public static void verifyChain(
-            List<X509Certificate> chain,
-            BundleSource<X509Bundle> x509BundleSource)
-            throws CertificateException, BundleNotFoundException {
-        Objects.requireNonNull(chain, "chain must not be null");
-        Objects.requireNonNull(x509BundleSource, "x509BundleSource must not be null");
-
-        TrustDomain trustDomain = CertificateUtils.getTrustDomain(chain);
-        X509Bundle x509Bundle = x509BundleSource.getBundleForTrustDomain(trustDomain);
-
-        try {
-            CertificateUtils.validate(chain, x509Bundle.getX509Authorities());
-        } catch (CertPathValidatorException e) {
-            throw new CertificateException("Cert chain cannot be verified", e);
-        }
+    public static void verifyChain(List<X509Certificate> chain, BundleSource<X509Bundle> x509BundleSource) throws CertificateException, BundleNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -63,24 +48,7 @@ public final class X509SvidValidator {
      *                              x509Certificate
      * @throws NullPointerException if the given x509Certificate or acceptedSpiffeIdsSupplier are null
      */
-    public static void verifySpiffeId(X509Certificate x509Certificate,
-                                      Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier)
-            throws CertificateException {
-        Objects.requireNonNull(x509Certificate, "x509Certificate must not be null");
-        Objects.requireNonNull(acceptedSpiffeIdsSupplier, "acceptedSpiffeIdsSupplier must not be null");
-
-        Set<SpiffeId> spiffeIdSet = acceptedSpiffeIdsSupplier.get();
-        if (spiffeIdSet.isEmpty()) {
-            String error = "The supplier of accepted SPIFFE IDs supplied an empty set";
-            log.warning(error);
-            throw new CertificateException(error);
-        }
-
-        SpiffeId spiffeId = CertificateUtils.getSpiffeId(x509Certificate);
-        if (!spiffeIdSet.contains(spiffeId)) {
-            String error = String.format("SPIFFE ID %s in X.509 certificate is not accepted", spiffeId);
-            log.warning(String.format("Client SPIFFE ID validation failed: %s", error));
-            throw new CertificateException(String.format(error, spiffeId));
-        }
+    public static void verifySpiffeId(X509Certificate x509Certificate, Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier) throws CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

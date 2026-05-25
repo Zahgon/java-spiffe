@@ -17,95 +17,82 @@ import java.util.Objects;
 public class JwtSourceOptions {
 
     private String spiffeSocketPath;
+
     private Duration initTimeout;
+
     private WorkloadApiClient workloadApiClient;
 
-    public JwtSourceOptions(String spiffeSocketPath,
-                            WorkloadApiClient workloadApiClient,
-                            Duration initTimeout) {
+    public JwtSourceOptions(String spiffeSocketPath, WorkloadApiClient workloadApiClient, Duration initTimeout) {
         this.spiffeSocketPath = spiffeSocketPath;
         this.workloadApiClient = workloadApiClient;
         this.initTimeout = initTimeout;
     }
 
     public String getSpiffeSocketPath() {
-        return spiffeSocketPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Duration getInitTimeout() {
-        return initTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public WorkloadApiClient getWorkloadApiClient() {
-        return workloadApiClient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setSpiffeSocketPath(String spiffeSocketPath) {
-        this.spiffeSocketPath = spiffeSocketPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setInitTimeout(Duration initTimeout) {
-        this.initTimeout = initTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setWorkloadApiClient(WorkloadApiClient workloadApiClient) {
-        this.workloadApiClient = workloadApiClient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Builder builder() {
-        return new Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static final class Builder {
+
         private String spiffeSocketPath;
+
         private Duration initTimeout;
+
         private WorkloadApiClient workloadApiClient;
 
         public Builder spiffeSocketPath(String spiffeSocketPath) {
-            this.spiffeSocketPath = spiffeSocketPath;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder initTimeout(Duration initTimeout) {
-            this.initTimeout = initTimeout;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder workloadApiClient(WorkloadApiClient workloadApiClient) {
-            this.workloadApiClient = workloadApiClient;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public JwtSourceOptions build() {
-            return new JwtSourceOptions(
-                    spiffeSocketPath,
-                    workloadApiClient,
-                    initTimeout
-            );
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof JwtSourceOptions)) return false;
-        JwtSourceOptions that = (JwtSourceOptions) o;
-        return Objects.equals(spiffeSocketPath, that.spiffeSocketPath) &&
-                Objects.equals(initTimeout, that.initTimeout) &&
-                Objects.equals(workloadApiClient, that.workloadApiClient);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(spiffeSocketPath, initTimeout, workloadApiClient);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "JwtSourceOptions(" +
-                "spiffeSocketPath='" + spiffeSocketPath + '\'' +
-                ", initTimeout=" + initTimeout +
-                ", workloadApiClient=" + workloadApiClient +
-                ')';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

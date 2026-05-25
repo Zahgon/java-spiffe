@@ -4,8 +4,8 @@ package io.spiffe.workloadapi;
  * Address Scheme names enum.
  */
 public enum AddressScheme {
-    UNIX_SCHEME("unix"),
-    TCP_SCHEME("tcp");
+
+    UNIX_SCHEME("unix"), TCP_SCHEME("tcp");
 
     private final String name;
 
@@ -21,12 +21,6 @@ public enum AddressScheme {
      * @throws IllegalArgumentException if the scheme is not 'unix' or 'tcp'
      */
     public static AddressScheme parseScheme(String scheme) {
-        if ("unix".equals(scheme)) {
-            return UNIX_SCHEME;
-        } else if ("tcp".equals(scheme)) {
-            return TCP_SCHEME;
-        } else {
-            throw new IllegalArgumentException("Address Scheme not supported: ");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

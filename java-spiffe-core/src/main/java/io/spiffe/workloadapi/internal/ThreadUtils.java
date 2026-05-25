@@ -9,22 +9,10 @@ public final class ThreadUtils {
     }
 
     public static void await(CountDownLatch latch) {
-        try {
-            latch.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean await(CountDownLatch latch, long timeout, TimeUnit unit) {
-        boolean result;
-        try {
-            result = latch.await(timeout, unit);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            result = false;
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

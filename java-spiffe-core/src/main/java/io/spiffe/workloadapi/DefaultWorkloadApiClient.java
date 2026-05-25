@@ -21,7 +21,6 @@ import io.spiffe.workloadapi.internal.SecurityHeaderInterceptor;
 import io.spiffe.workloadapi.retry.ExponentialBackoffPolicy;
 import io.spiffe.workloadapi.retry.RetryHandler;
 import org.apache.commons.lang3.StringUtils;
-
 import java.net.URI;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -29,7 +28,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
 import static io.spiffe.workloadapi.StreamObservers.getJwtBundleStreamObserver;
 import static io.spiffe.workloadapi.StreamObservers.getX509BundlesStreamObserver;
 import static io.spiffe.workloadapi.StreamObservers.getX509ContextStreamObserver;
@@ -45,13 +43,16 @@ import static org.apache.commons.lang3.StringUtils.EMPTY;
  */
 public final class DefaultWorkloadApiClient implements WorkloadApiClient {
 
-    private static final Logger log =
-            Logger.getLogger(DefaultWorkloadApiClient.class.getName());
+    private static final Logger log = Logger.getLogger(DefaultWorkloadApiClient.class.getName());
 
     private final SpiffeWorkloadAPIStub workloadApiAsyncStub;
+
     private final SpiffeWorkloadAPIBlockingStub workloadApiBlockingStub;
+
     private final ManagedChannelWrapper managedChannel;
+
     private final List<Context.CancellableContext> cancellableContexts;
+
     private final ExponentialBackoffPolicy exponentialBackoffPolicy;
 
     // using a scheduled executor service to be able to schedule retries
@@ -62,12 +63,7 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
 
     private volatile boolean closed;
 
-    private DefaultWorkloadApiClient(final SpiffeWorkloadAPIStub workloadApiAsyncStub,
-                                     final SpiffeWorkloadAPIBlockingStub workloadApiBlockingStub,
-                                     final ManagedChannelWrapper managedChannel,
-                                     final ExponentialBackoffPolicy exponentialBackoffPolicy,
-                                     final ScheduledExecutorService retryExecutor,
-                                     final ExecutorService executorService) {
+    private DefaultWorkloadApiClient(final SpiffeWorkloadAPIStub workloadApiAsyncStub, final SpiffeWorkloadAPIBlockingStub workloadApiBlockingStub, final ManagedChannelWrapper managedChannel, final ExponentialBackoffPolicy exponentialBackoffPolicy, final ScheduledExecutorService retryExecutor, final ExecutorService executorService) {
         this.workloadApiAsyncStub = workloadApiAsyncStub;
         this.workloadApiBlockingStub = workloadApiBlockingStub;
         this.managedChannel = managedChannel;
@@ -77,11 +73,7 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
         this.executorService = executorService;
     }
 
-    DefaultWorkloadApiClient(final SpiffeWorkloadAPIStub workloadApiAsyncStub,
-                             final SpiffeWorkloadAPIBlockingStub workloadApiBlockingStub,
-                             final ManagedChannelWrapper managedChannel,
-                             final ExponentialBackoffPolicy backoffPolicy) {
-
+    DefaultWorkloadApiClient(final SpiffeWorkloadAPIStub workloadApiAsyncStub, final SpiffeWorkloadAPIBlockingStub workloadApiBlockingStub, final ManagedChannelWrapper managedChannel, final ExponentialBackoffPolicy backoffPolicy) {
         this.workloadApiAsyncStub = workloadApiAsyncStub;
         this.workloadApiBlockingStub = workloadApiBlockingStub;
         this.exponentialBackoffPolicy = backoffPolicy;
@@ -99,8 +91,7 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
      * @throws SocketEndpointAddressException if the Workload API socket endpoint address is not valid
      */
     public static WorkloadApiClient newClient() throws SocketEndpointAddressException {
-        final ClientOptions options = ClientOptions.builder().build();
-        return newClient(options);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -114,42 +105,7 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
      * @throws SocketEndpointAddressException if the Workload API socket endpoint address is not valid
      */
     public static WorkloadApiClient newClient(ClientOptions options) throws SocketEndpointAddressException {
-        Objects.requireNonNull(options, "options must not be null");
-
-        final String spiffeSocketPath = StringUtils.isNotBlank(options.spiffeSocketPath)
-                ? options.spiffeSocketPath
-                : Address.getDefaultAddress();
-
-        if (options.exponentialBackoffPolicy == null) {
-            options.exponentialBackoffPolicy = ExponentialBackoffPolicy.DEFAULT;
-        }
-
-        if (options.executorService == null) {
-            options.executorService = Executors.newCachedThreadPool();
-        }
-
-        final URI socketEndpointAddress = Address.parseAddress(spiffeSocketPath);
-        final ManagedChannelWrapper managedChannel = GrpcManagedChannelFactory.newChannel(socketEndpointAddress, options.executorService);
-        final SecurityHeaderInterceptor securityHeaderInterceptor = new SecurityHeaderInterceptor();
-        final SpiffeWorkloadAPIStub workloadAPIAsyncStub = SpiffeWorkloadAPIGrpc
-                .newStub(managedChannel.getChannel())
-                .withExecutor(options.executorService)
-                .withInterceptors(securityHeaderInterceptor);
-
-        final SpiffeWorkloadAPIBlockingStub workloadAPIBlockingStub = SpiffeWorkloadAPIGrpc
-                .newBlockingStub(managedChannel.getChannel())
-                .withExecutor(options.executorService)
-                .withInterceptors(securityHeaderInterceptor);
-
-        final ScheduledExecutorService retryExecutor = Executors.newSingleThreadScheduledExecutor();
-
-        return new DefaultWorkloadApiClient(
-                workloadAPIAsyncStub,
-                workloadAPIBlockingStub,
-                managedChannel,
-                options.exponentialBackoffPolicy,
-                retryExecutor,
-                options.executorService);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -157,11 +113,7 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
      */
     @Override
     public X509Context fetchX509Context() throws X509ContextException {
-        try (final Context.CancellableContext cancellableContext = Context.current().withCancellation()) {
-            return cancellableContext.call(this::callFetchX509Context);
-        } catch (Exception e) {
-            throw new X509ContextException("Error fetching X509Context", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -169,16 +121,7 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
      */
     @Override
     public void watchX509Context(Watcher<X509Context> watcher) {
-        Objects.requireNonNull(watcher, "watcher must not be null");
-
-        final RetryHandler retryHandler = new RetryHandler(exponentialBackoffPolicy, retryExecutor);
-        final Context.CancellableContext cancellableContext = Context.current().withCancellation();
-
-        final StreamObserver<Workload.X509SVIDResponse> streamObserver =
-                getX509ContextStreamObserver(watcher, retryHandler, cancellableContext, workloadApiAsyncStub);
-
-        cancellableContext.run(() -> workloadApiAsyncStub.fetchX509SVID(newX509SvidRequest(), streamObserver));
-        this.cancellableContexts.add(cancellableContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -186,11 +129,7 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
      */
     @Override
     public X509BundleSet fetchX509Bundles() throws X509BundleException {
-        try (final Context.CancellableContext cancellableContext = Context.current().withCancellation()) {
-            return cancellableContext.call(this::callFetchX509Bundles);
-        } catch (Exception e) {
-            throw new X509BundleException("Error fetching X.509 bundles", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -198,16 +137,7 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
      */
     @Override
     public void watchX509Bundles(Watcher<X509BundleSet> watcher) {
-        Objects.requireNonNull(watcher, "watcher must not be null");
-
-        final RetryHandler retryHandler = new RetryHandler(exponentialBackoffPolicy, retryExecutor);
-        final Context.CancellableContext cancellableContext = Context.current().withCancellation();
-
-        final StreamObserver<Workload.X509BundlesResponse> streamObserver =
-                getX509BundlesStreamObserver(watcher, retryHandler, cancellableContext, workloadApiAsyncStub);
-
-        cancellableContext.run(() -> workloadApiAsyncStub.fetchX509Bundles(newX509BundlesRequest(), streamObserver));
-        this.cancellableContexts.add(cancellableContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -215,35 +145,15 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
      */
     @Override
     public JwtSvid fetchJwtSvid(String audience, String... extraAudience) throws JwtSvidException {
-        Objects.requireNonNull(audience, "audience must not be null");
-
-        Set<String> audParam = createAudienceSet(audience, extraAudience);
-        try (Context.CancellableContext cancellableContext = Context.current().withCancellation()) {
-            return cancellableContext.call(() -> callFetchJwtSvid(audParam));
-        } catch (Exception e) {
-            throw new JwtSvidException("Error fetching JWT SVID", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public JwtSvid fetchJwtSvid(SpiffeId subject,
-                                String audience,
-                                String... extraAudience)
-            throws JwtSvidException {
-
-        Objects.requireNonNull(subject, "subject must not be null");
-        Objects.requireNonNull(audience, "audience must not be null");
-
-        Set<String> audParam = createAudienceSet(audience, extraAudience);
-
-        try (Context.CancellableContext cancellableContext = Context.current().withCancellation()) {
-            return cancellableContext.call(() -> callFetchJwtSvid(subject, audParam));
-        } catch (Exception e) {
-            throw new JwtSvidException("Error fetching JWT SVID", e);
-        }
+    public JwtSvid fetchJwtSvid(SpiffeId subject, String audience, String... extraAudience) throws JwtSvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -251,14 +161,7 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
      */
     @Override
     public List<JwtSvid> fetchJwtSvids(String audience, String... extraAudience) throws JwtSvidException {
-        Objects.requireNonNull(audience, "audience must not be null");
-
-        Set<String> audParam = createAudienceSet(audience, extraAudience);
-        try (final Context.CancellableContext cancellableContext = Context.current().withCancellation()) {
-            return cancellableContext.call(() -> callFetchJwtSvids(audParam));
-        } catch (Exception e) {
-            throw new JwtSvidException("Error fetching JWT SVID", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -267,61 +170,24 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
      * @return
      */
     @Override
-    public List<JwtSvid> fetchJwtSvids(SpiffeId subject,
-                                       String audience,
-                                       final String... extraAudience)
-            throws JwtSvidException {
-
-        Objects.requireNonNull(subject, "subject must not be null");
-        Objects.requireNonNull(audience, "audience must not be null");
-
-        Set<String> audParam = createAudienceSet(audience, extraAudience);
-
-        try (final Context.CancellableContext cancellableContext = Context.current().withCancellation()) {
-            return cancellableContext.call(() -> callFetchJwtSvids(subject, audParam));
-        } catch (Exception e) {
-            throw new JwtSvidException("Error fetching JWT SVID", e);
-        }
+    public List<JwtSvid> fetchJwtSvids(SpiffeId subject, String audience, final String... extraAudience) throws JwtSvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * {@inheritDoc}
      */
     @Override
     public JwtBundleSet fetchJwtBundles() throws JwtBundleException {
-        try (Context.CancellableContext cancellableContext = Context.current().withCancellation()) {
-            return cancellableContext.call(this::callFetchBundles);
-        } catch (Exception e) {
-            throw new JwtBundleException("Error fetching JWT Bundles", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public JwtSvid validateJwtSvid(String token, String audience)
-            throws JwtSvidException {
-
-        Objects.requireNonNull(token, "token must not be null");
-        Objects.requireNonNull(audience, "audience must not be null");
-
-        Objects.requireNonNull(token, "token must not be null");
-
-        final Workload.ValidateJWTSVIDRequest request = createJwtSvidRequest(token, audience);
-
-        Workload.ValidateJWTSVIDResponse response;
-        try (final Context.CancellableContext cancellableContext = Context.current().withCancellation()) {
-            response = cancellableContext.call(() -> workloadApiBlockingStub.validateJWTSVID(request));
-        } catch (Exception e) {
-            throw new JwtSvidException("Error validating JWT SVID", e);
-        }
-
-        if (response == null || StringUtils.isBlank(response.getSpiffeId())) {
-            throw new JwtSvidException("Error validating JWT SVID. Empty response from Workload API");
-        }
-        return JwtSvid.parseInsecure(token, Collections.singleton(audience), EMPTY);
+    public JwtSvid validateJwtSvid(String token, String audience) throws JwtSvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -329,15 +195,7 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
      */
     @Override
     public void watchJwtBundles(Watcher<JwtBundleSet> watcher) {
-        Objects.requireNonNull(watcher, "watcher must not be null");
-
-        RetryHandler retryHandler = new RetryHandler(exponentialBackoffPolicy, retryExecutor);
-        Context.CancellableContext cancellableContext = Context.current().withCancellation();
-
-        StreamObserver<Workload.JWTBundlesResponse> streamObserver = getJwtBundleStreamObserver(watcher, retryHandler, cancellableContext, workloadApiAsyncStub);
-
-        cancellableContext.run(() -> workloadApiAsyncStub.fetchJWTBundles(newJwtBundlesRequest(), streamObserver));
-        this.cancellableContexts.add(cancellableContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -346,25 +204,8 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
      */
     @Override
     public void close() {
-        log.log(Level.FINE, "Closing WorkloadAPI client");
-        synchronized (this) {
-            if (!closed) {
-                for (Context.CancellableContext context : cancellableContexts) {
-                    context.close();
-                }
-
-                if (managedChannel != null) {
-                    managedChannel.close();
-                }
-
-                retryExecutor.shutdown();
-                executorService.shutdown();
-                closed = true;
-            }
-        }
-        log.log(Level.INFO, "WorkloadAPI client is closed");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     private X509Context callFetchX509Context() throws X509ContextException {
         Iterator<Workload.X509SVIDResponse> x509SvidResponse = workloadApiBlockingStub.fetchX509SVID(newX509SvidRequest());
@@ -377,35 +218,25 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
     }
 
     private JwtSvid callFetchJwtSvid(SpiffeId subject, Set<String> audience) throws JwtSvidException {
-        Workload.JWTSVIDRequest jwtSvidRequest = Workload.JWTSVIDRequest.newBuilder()
-                .setSpiffeId(subject.toString())
-                .addAllAudience(audience)
-                .build();
+        Workload.JWTSVIDRequest jwtSvidRequest = Workload.JWTSVIDRequest.newBuilder().setSpiffeId(subject.toString()).addAllAudience(audience).build();
         Workload.JWTSVIDResponse response = workloadApiBlockingStub.fetchJWTSVID(jwtSvidRequest);
         return processJwtSvidResponse(response, audience, true).get(0);
     }
 
     private JwtSvid callFetchJwtSvid(Set<String> audience) throws JwtSvidException {
-        Workload.JWTSVIDRequest jwtSvidRequest = Workload.JWTSVIDRequest.newBuilder()
-                .addAllAudience(audience)
-                .build();
+        Workload.JWTSVIDRequest jwtSvidRequest = Workload.JWTSVIDRequest.newBuilder().addAllAudience(audience).build();
         Workload.JWTSVIDResponse response = workloadApiBlockingStub.fetchJWTSVID(jwtSvidRequest);
         return processJwtSvidResponse(response, audience, true).get(0);
     }
 
     private List<JwtSvid> callFetchJwtSvids(SpiffeId subject, Set<String> audience) throws JwtSvidException {
-        Workload.JWTSVIDRequest jwtSvidRequest = Workload.JWTSVIDRequest.newBuilder()
-                .setSpiffeId(subject.toString())
-                .addAllAudience(audience)
-                .build();
+        Workload.JWTSVIDRequest jwtSvidRequest = Workload.JWTSVIDRequest.newBuilder().setSpiffeId(subject.toString()).addAllAudience(audience).build();
         Workload.JWTSVIDResponse response = workloadApiBlockingStub.fetchJWTSVID(jwtSvidRequest);
         return processJwtSvidResponse(response, audience, false);
     }
 
     private List<JwtSvid> callFetchJwtSvids(Set<String> audience) throws JwtSvidException {
-        Workload.JWTSVIDRequest jwtSvidRequest = Workload.JWTSVIDRequest.newBuilder()
-                .addAllAudience(audience)
-                .build();
+        Workload.JWTSVIDRequest jwtSvidRequest = Workload.JWTSVIDRequest.newBuilder().addAllAudience(audience).build();
         Workload.JWTSVIDResponse response = workloadApiBlockingStub.fetchJWTSVID(jwtSvidRequest);
         return processJwtSvidResponse(response, audience, false);
     }
@@ -459,11 +290,7 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
     }
 
     private Workload.ValidateJWTSVIDRequest createJwtSvidRequest(final String token, final String audience) {
-        return Workload.ValidateJWTSVIDRequest
-                .newBuilder()
-                .setSvid(token)
-                .setAudience(audience)
-                .build();
+        return Workload.ValidateJWTSVIDRequest.newBuilder().setSvid(token).setAudience(audience).build();
     }
 
     /**
@@ -481,84 +308,71 @@ public final class DefaultWorkloadApiClient implements WorkloadApiClient {
     public final static class ClientOptions {
 
         private String spiffeSocketPath;
+
         private ExponentialBackoffPolicy exponentialBackoffPolicy;
+
         private ExecutorService executorService;
 
-        public ClientOptions(String spiffeSocketPath,
-                             ExponentialBackoffPolicy exponentialBackoffPolicy,
-                             ExecutorService executorService) {
+        public ClientOptions(String spiffeSocketPath, ExponentialBackoffPolicy exponentialBackoffPolicy, ExecutorService executorService) {
             this.spiffeSocketPath = spiffeSocketPath;
             this.exponentialBackoffPolicy = exponentialBackoffPolicy;
             this.executorService = executorService;
         }
 
         public String getSpiffeSocketPath() {
-            return spiffeSocketPath;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ExponentialBackoffPolicy getExponentialBackoffPolicy() {
-            return exponentialBackoffPolicy;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ExecutorService getExecutorService() {
-            return executorService;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static Builder builder() {
-            return new Builder();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static final class Builder {
+
             private String spiffeSocketPath;
+
             private ExponentialBackoffPolicy exponentialBackoffPolicy;
+
             private ExecutorService executorService;
 
             public Builder spiffeSocketPath(String spiffeSocketPath) {
-                this.spiffeSocketPath = spiffeSocketPath;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder exponentialBackoffPolicy(ExponentialBackoffPolicy exponentialBackoffPolicy) {
-                this.exponentialBackoffPolicy = exponentialBackoffPolicy;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder executorService(ExecutorService executorService) {
-                this.executorService = executorService;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public ClientOptions build() {
-                return new ClientOptions(
-                        spiffeSocketPath,
-                        exponentialBackoffPolicy,
-                        executorService
-                );
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) return true;
-            if (!(o instanceof ClientOptions)) return false;
-            ClientOptions that = (ClientOptions) o;
-            return Objects.equals(spiffeSocketPath, that.spiffeSocketPath)
-                    && Objects.equals(exponentialBackoffPolicy, that.exponentialBackoffPolicy)
-                    && Objects.equals(executorService, that.executorService);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(spiffeSocketPath, exponentialBackoffPolicy, executorService);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "ClientOptions{" +
-                    "spiffeSocketPath='" + spiffeSocketPath + '\'' +
-                    ", exponentialBackoffPolicy=" + exponentialBackoffPolicy +
-                    ", executorService=" + executorService +
-                    '}';
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

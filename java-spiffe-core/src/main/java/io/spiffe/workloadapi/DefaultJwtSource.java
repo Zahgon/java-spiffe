@@ -7,7 +7,6 @@ import io.spiffe.exception.*;
 import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.spiffeid.TrustDomain;
 import io.spiffe.svid.jwtsvid.JwtSvid;
-
 import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
@@ -17,7 +16,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
 import static io.spiffe.workloadapi.internal.ThreadUtils.await;
 
 /**
@@ -25,17 +23,16 @@ import static io.spiffe.workloadapi.internal.ThreadUtils.await;
  */
 public class DefaultJwtSource implements JwtSource {
 
-    private static final Logger log =
-            Logger.getLogger(DefaultJwtSource.class.getName());
+    private static final Logger log = Logger.getLogger(DefaultJwtSource.class.getName());
 
     static final String TIMEOUT_SYSTEM_PROPERTY = "spiffe.newJwtSource.timeout";
 
-    static final Duration DEFAULT_TIMEOUT =
-            Duration.parse(System.getProperty(TIMEOUT_SYSTEM_PROPERTY, "PT0S"));
+    static final Duration DEFAULT_TIMEOUT = Duration.parse(System.getProperty(TIMEOUT_SYSTEM_PROPERTY, "PT0S"));
 
     private JwtBundleSet bundles;
 
     private final WorkloadApiClient workloadApiClient;
+
     private volatile boolean closed;
 
     // private constructor
@@ -56,8 +53,7 @@ public class DefaultJwtSource implements JwtSource {
      * @throws JwtSourceException            if the source could not be initialized
      */
     public static JwtSource newSource() throws JwtSourceException, SocketEndpointAddressException {
-        JwtSourceOptions options = JwtSourceOptions.builder().initTimeout(DEFAULT_TIMEOUT).build();
-        return newSource(options);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -77,36 +73,13 @@ public class DefaultJwtSource implements JwtSource {
      * @throws SocketEndpointAddressException if the address to the Workload API is not valid
      * @throws JwtSourceException if the source could not be initialized
      */
-    public static JwtSource newSource(JwtSourceOptions options)
-            throws SocketEndpointAddressException, JwtSourceException {
-        Objects.requireNonNull(options, "options must not be null");
-
-        if (options.getWorkloadApiClient()== null) {
-            options.setWorkloadApiClient(createClient(options));
-        }
-
-        if (options.getInitTimeout()== null) {
-            options.setInitTimeout(DEFAULT_TIMEOUT);
-        }
-
-        DefaultJwtSource jwtSource = new DefaultJwtSource(options.getWorkloadApiClient());
-
-        try {
-            jwtSource.init(options.getInitTimeout());
-        } catch (Exception e) {
-            jwtSource.close();
-            throw new JwtSourceException("Error creating JWT source", e);
-        }
-
-        return jwtSource;
+    public static JwtSource newSource(JwtSourceOptions options) throws SocketEndpointAddressException, JwtSourceException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public JwtSvid fetchJwtSvid(String audience, String... extraAudiences) throws JwtSvidException {
-        if (isClosed()) {
-            throw new IllegalStateException("JWT SVID source is closed");
-        }
-        return workloadApiClient.fetchJwtSvid(audience, extraAudiences);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -116,21 +89,13 @@ public class DefaultJwtSource implements JwtSource {
      * @throws IllegalStateException if the source is closed
      */
     @Override
-    public JwtSvid fetchJwtSvid(final SpiffeId subject, final String audience, final String... extraAudiences)
-            throws JwtSvidException {
-        if (isClosed()) {
-            throw new IllegalStateException("JWT SVID source is closed");
-        }
-
-        return workloadApiClient.fetchJwtSvid(subject, audience, extraAudiences);
+    public JwtSvid fetchJwtSvid(final SpiffeId subject, final String audience, final String... extraAudiences) throws JwtSvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<JwtSvid> fetchJwtSvids(String audience, String... extraAudiences) throws JwtSvidException {
-        if (isClosed()) {
-            throw new IllegalStateException("JWT SVID source is closed");
-        }
-        return workloadApiClient.fetchJwtSvids(audience, extraAudiences);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -140,13 +105,8 @@ public class DefaultJwtSource implements JwtSource {
      * @throws IllegalStateException if the source is closed
      */
     @Override
-    public List<JwtSvid> fetchJwtSvids(final SpiffeId subject, final String audience, final String... extraAudiences)
-            throws JwtSvidException {
-        if (isClosed()) {
-            throw new IllegalStateException("JWT SVID source is closed");
-        }
-
-        return workloadApiClient.fetchJwtSvids(subject, audience, extraAudiences);
+    public List<JwtSvid> fetchJwtSvids(final SpiffeId subject, final String audience, final String... extraAudiences) throws JwtSvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -159,10 +119,7 @@ public class DefaultJwtSource implements JwtSource {
      */
     @Override
     public JwtBundle getBundleForTrustDomain(TrustDomain trustDomain) throws BundleNotFoundException {
-        if (isClosed()) {
-            throw new IllegalStateException("JWT bundle source is closed");
-        }
-        return bundles.getBundleForTrustDomain(trustDomain);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -172,24 +129,12 @@ public class DefaultJwtSource implements JwtSource {
      */
     @Override
     public void close() {
-        if (!closed) {
-            synchronized (this) {
-                if (!closed) {
-                    try {
-                        workloadApiClient.close();
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                    closed = true;
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void init(final Duration timeout) throws TimeoutException {
         CountDownLatch done = new CountDownLatch(1);
         setJwtBundlesWatcher(done);
-
         boolean success;
         if (timeout.isZero()) {
             await(done);
@@ -204,18 +149,15 @@ public class DefaultJwtSource implements JwtSource {
 
     private void setJwtBundlesWatcher(final CountDownLatch done) {
         workloadApiClient.watchJwtBundles(new Watcher<JwtBundleSet>() {
+
             @Override
             public void onUpdate(final JwtBundleSet update) {
-                log.log(Level.INFO, "Received JwtBundleSet update");
-                setJwtBundleSet(update);
-                done.countDown();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(final Throwable error) {
-                log.log(Level.SEVERE, "Error in JwtBundleSet watcher", error);
-                done.countDown();
-                throw new WatcherException("Error fetching JwtBundleSet", error);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
     }
@@ -232,12 +174,8 @@ public class DefaultJwtSource implements JwtSource {
         }
     }
 
-    private static WorkloadApiClient createClient(JwtSourceOptions options)
-            throws SocketEndpointAddressException {
-        DefaultWorkloadApiClient.ClientOptions clientOptions = DefaultWorkloadApiClient.ClientOptions
-                .builder()
-                .spiffeSocketPath(options.getSpiffeSocketPath())
-                .build();
+    private static WorkloadApiClient createClient(JwtSourceOptions options) throws SocketEndpointAddressException {
+        DefaultWorkloadApiClient.ClientOptions clientOptions = DefaultWorkloadApiClient.ClientOptions.builder().spiffeSocketPath(options.getSpiffeSocketPath()).build();
         return DefaultWorkloadApiClient.newClient(clientOptions);
     }
 }

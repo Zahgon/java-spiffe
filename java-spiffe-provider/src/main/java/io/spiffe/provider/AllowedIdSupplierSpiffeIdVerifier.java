@@ -1,7 +1,6 @@
 package io.spiffe.provider;
 
 import io.spiffe.spiffeid.SpiffeId;
-
 import java.security.cert.X509Certificate;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -16,9 +15,6 @@ public class AllowedIdSupplierSpiffeIdVerifier implements SpiffeIdVerifier {
 
     @Override
     public void verify(SpiffeId spiffeId, X509Certificate[] verifiedChain) throws SpiffeVerificationException {
-        Set<SpiffeId> allowedSpiffeIds = allowedSpiffeIdsSupplier.get();
-        if (!allowedSpiffeIds.contains(spiffeId)) {
-            throw new SpiffeVerificationException(String.format("SPIFFE ID %s in X.509 certificate is not accepted", spiffeId));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

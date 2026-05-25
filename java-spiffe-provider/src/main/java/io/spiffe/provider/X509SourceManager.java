@@ -34,9 +34,6 @@ public final class X509SourceManager {
      * @throws SocketEndpointAddressException is the socket endpoint address is not valid
      */
     public static synchronized X509Source getX509Source() throws X509SourceException, SocketEndpointAddressException {
-        if (x509Source == null) {
-            x509Source = DefaultX509Source.newSource();
-        }
-        return x509Source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

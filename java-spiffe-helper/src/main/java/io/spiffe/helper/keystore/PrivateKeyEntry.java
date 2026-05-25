@@ -2,22 +2,20 @@ package io.spiffe.helper.keystore;
 
 import java.security.Key;
 import java.security.cert.X509Certificate;
-
 import java.util.Arrays;
 import java.util.Objects;
 
 class PrivateKeyEntry {
 
     private final String alias;
+
     private final Key privateKey;
+
     private final String password;
+
     private final X509Certificate[] certificateChain;
 
-    PrivateKeyEntry(
-            final String alias,
-            final Key privateKey,
-            final String password,
-            final X509Certificate... certificateChain) {
+    PrivateKeyEntry(final String alias, final Key privateKey, final String password, final X509Certificate... certificateChain) {
         this.alias = alias;
         this.privateKey = privateKey;
         this.password = password;
@@ -25,81 +23,68 @@ class PrivateKeyEntry {
     }
 
     public String getAlias() {
-        return alias;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Key getPrivateKey() {
-        return privateKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getPassword() {
-        return password;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public X509Certificate[] getCertificateChain() {
-        return certificateChain != null ? certificateChain.clone() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Builder builder() {
-        return new Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static final class Builder {
+
         private String alias;
+
         private Key privateKey;
+
         private String password;
+
         private X509Certificate[] certificateChain;
 
         public Builder alias(String alias) {
-            this.alias = alias;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder privateKey(Key privateKey) {
-            this.privateKey = privateKey;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder password(String password) {
-            this.password = password;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder certificateChain(X509Certificate... certificateChain) {
-            this.certificateChain = certificateChain;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public PrivateKeyEntry build() {
-            return new PrivateKeyEntry(alias, privateKey, password, certificateChain);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof PrivateKeyEntry)) return false;
-        PrivateKeyEntry that = (PrivateKeyEntry) o;
-        return Objects.equals(alias, that.alias)
-                && Objects.equals(privateKey, that.privateKey)
-                && Objects.equals(password, that.password)
-                && Arrays.equals(certificateChain, that.certificateChain);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        int result = Objects.hash(alias, privateKey, password);
-        result = 31 * result + Arrays.hashCode(certificateChain);
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "PrivateKeyEntry(" +
-                "alias='" + alias + '\'' +
-                ", privateKey=" + privateKey +
-                ", password='[PROTECTED]'" +
-                ", certificateChain=" + Arrays.toString(certificateChain) +
-                ')';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,7 +10,6 @@ import io.spiffe.workloadapi.Watcher;
 import io.spiffe.workloadapi.WorkloadApiClient;
 import io.spiffe.workloadapi.X509Context;
 import org.apache.commons.lang3.StringUtils;
-
 import java.io.Closeable;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -34,8 +33,7 @@ import java.util.logging.Logger;
  */
 public class KeyStoreHelper implements Closeable {
 
-    private static final Logger log =
-            Logger.getLogger(KeyStoreHelper.class.getName());
+    private static final Logger log = Logger.getLogger(KeyStoreHelper.class.getName());
 
     // case insensitive private key default alias
     static final String DEFAULT_ALIAS = "spiffe";
@@ -55,6 +53,7 @@ public class KeyStoreHelper implements Closeable {
     private final WorkloadApiClient workloadApiClient;
 
     private volatile boolean closed;
+
     private volatile CountDownLatch countDownLatch;
 
     /**
@@ -68,28 +67,7 @@ public class KeyStoreHelper implements Closeable {
      * @throws KeyStoreException if the underlying java KeyStore and TrustStore cannot be created
      */
     public static KeyStoreHelper create(KeyStoreOptions options) throws SocketEndpointAddressException, KeyStoreHelperException, KeyStoreException {
-        Objects.requireNonNull(options, "options must not be null");
-
-        if (options.keyStorePath.equals(options.trustStorePath)) {
-            throw new KeyStoreHelperException("KeyStore and TrustStore should use different files");
-        }
-
-        if (options.keyStoreType == null) {
-            options.keyStoreType = KeyStoreType.getDefaultType();
-        }
-
-        if (StringUtils.isBlank(options.keyAlias)) {
-            options.keyAlias = DEFAULT_ALIAS;
-        }
-
-        final KeyStore keyStore = createKeyStore(options, options.keyStorePath, options.keyStorePass);
-        final KeyStore trustStore = createKeyStore(options, options.trustStorePath, options.trustStorePass);
-
-        if (options.workloadApiClient == null) {
-            options.workloadApiClient = createNewClient(options.spiffeSocketPath);
-        }
-
-        return new KeyStoreHelper(keyStore, trustStore, options.keyPass, options.keyAlias, options.workloadApiClient);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -100,15 +78,7 @@ public class KeyStoreHelper implements Closeable {
      * @throws KeyStoreHelperException if there is an error fetching or storing the X.509 SVIDs and Bundles
      */
     public void run(boolean keepRunning) throws KeyStoreHelperException {
-        if (isClosed()) {
-            throw new IllegalStateException("KeyStoreHelper is closed");
-        }
-
-        try {
-            this.setX509ContextWatcher(keepRunning);
-        } catch (Exception e) {
-            throw new KeyStoreHelperException("Error running KeyStoreHelper", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -116,20 +86,7 @@ public class KeyStoreHelper implements Closeable {
      */
     @Override
     public void close() {
-        if (!closed) {
-            synchronized (this) {
-                if (!closed) {
-                    try {
-                        workloadApiClient.close();
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                    countDown();
-                    closed = true;
-                    log.info("KeyStoreHelper is closed");
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void countDown() {
@@ -147,11 +104,7 @@ public class KeyStoreHelper implements Closeable {
     }
 
     private static KeyStore createKeyStore(KeyStoreOptions options, Path keyStorePath, String keyStorePass) throws KeyStoreException {
-        return KeyStore.builder()
-                .keyStoreFilePath(keyStorePath)
-                .keyStoreType(options.keyStoreType)
-                .keyStorePassword(keyStorePass)
-                .build();
+        return KeyStore.builder().keyStoreFilePath(keyStorePath).keyStoreType(options.keyStoreType).keyStorePassword(keyStorePass).build();
     }
 
     private static WorkloadApiClient createNewClient(final String spiffeSocketPath) throws SocketEndpointAddressException {
@@ -162,56 +115,35 @@ public class KeyStoreHelper implements Closeable {
     private void setX509ContextWatcher(boolean keepRunning) {
         countDownLatch = new CountDownLatch(1);
         workloadApiClient.watchX509Context(new Watcher<X509Context>() {
+
             @Override
             public void onUpdate(X509Context update) {
-                try {
-                    storeX509ContextUpdate(update);
-                    if (!keepRunning) {
-                        // got a X509 update, process is complete
-                        countDownLatch.countDown();
-                    }
-                } catch (KeyStoreException e) {
-                    this.onError(e);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                log.log(Level.SEVERE, e.getMessage());
-                countDownLatch.countDown();
-                throw new WatcherException("Error processing X.509 context update", e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
-
         await(countDownLatch);
     }
 
     private void storeX509ContextUpdate(final X509Context update) throws KeyStoreException {
-        final PrivateKeyEntry privateKeyEntry = PrivateKeyEntry.builder()
-                .alias(keyAlias)
-                .password(keyPass)
-                .privateKey(update.getDefaultSvid().getPrivateKey())
-                .certificateChain(update.getDefaultSvid().getChainArray())
-                .build();
-
+        final PrivateKeyEntry privateKeyEntry = PrivateKeyEntry.builder().alias(keyAlias).password(keyPass).privateKey(update.getDefaultSvid().getPrivateKey()).certificateChain(update.getDefaultSvid().getChainArray()).build();
         keyStore.storePrivateKeyEntry(privateKeyEntry);
-
         for (final Map.Entry<TrustDomain, X509Bundle> entry : update.getX509BundleSet().getBundles().entrySet()) {
             TrustDomain trustDomain = entry.getKey();
             X509Bundle bundle = entry.getValue();
             storeBundle(trustDomain, bundle);
         }
-
         log.log(Level.INFO, "Stored X.509 context update in Java KeyStore");
     }
 
     private void storeBundle(TrustDomain trustDomain, X509Bundle bundle) throws KeyStoreException {
         int index = 0;
         for (X509Certificate certificate : bundle.getX509Authorities()) {
-            final AuthorityEntry authorityEntry = AuthorityEntry.builder()
-                    .alias(generateAlias(trustDomain, index))
-                    .certificate(certificate)
-                    .build();
+            final AuthorityEntry authorityEntry = AuthorityEntry.builder().alias(generateAlias(trustDomain, index)).certificate(certificate).build();
             trustStore.storeAuthorityEntry(authorityEntry);
         }
     }
@@ -269,25 +201,24 @@ public class KeyStoreHelper implements Closeable {
     public static class KeyStoreOptions {
 
         private Path keyStorePath;
+
         private Path trustStorePath;
+
         private KeyStoreType keyStoreType;
+
         private String keyStorePass;
+
         private String trustStorePass;
+
         private String keyPass;
+
         private String keyAlias;
+
         private String spiffeSocketPath;
+
         private WorkloadApiClient workloadApiClient;
 
-        public KeyStoreOptions(Path keyStorePath,
-                               Path trustStorePath,
-                               String keyStorePass,
-                               String trustStorePass,
-                               String keyPass,
-                               KeyStoreType keyStoreType,
-                               String keyAlias,
-                               WorkloadApiClient workloadApiClient,
-                               String spiffeSocketPath) {
-
+        public KeyStoreOptions(Path keyStorePath, Path trustStorePath, String keyStorePass, String trustStorePass, String keyPass, KeyStoreType keyStoreType, String keyAlias, WorkloadApiClient workloadApiClient, String spiffeSocketPath) {
             this.keyStorePath = Objects.requireNonNull(keyStorePath, "keyStorePath must not be null");
             this.trustStorePath = Objects.requireNonNull(trustStorePath, "trustStorePath must not be null");
             this.keyStorePass = Objects.requireNonNull(keyStorePass, "keyStorePass must not be null");
@@ -300,160 +231,119 @@ public class KeyStoreHelper implements Closeable {
         }
 
         public static Builder builder() {
-            return new Builder();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static final class Builder {
+
             private Path keyStorePath;
+
             private Path trustStorePath;
+
             private KeyStoreType keyStoreType;
+
             private String keyStorePass;
+
             private String trustStorePass;
+
             private String keyPass;
+
             private String keyAlias;
+
             private String spiffeSocketPath;
+
             private WorkloadApiClient workloadApiClient;
 
             public Builder keyStorePath(Path keyStorePath) {
-                this.keyStorePath = keyStorePath;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder trustStorePath(Path trustStorePath) {
-                this.trustStorePath = trustStorePath;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder keyStorePass(String keyStorePass) {
-                this.keyStorePass = keyStorePass;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder trustStorePass(String trustStorePass) {
-                this.trustStorePass = trustStorePass;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder keyPass(String keyPass) {
-                this.keyPass = keyPass;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder keyStoreType(KeyStoreType keyStoreType) {
-                this.keyStoreType = keyStoreType;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder keyAlias(String keyAlias) {
-                this.keyAlias = keyAlias;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder workloadApiClient(WorkloadApiClient workloadApiClient) {
-                this.workloadApiClient = workloadApiClient;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public Builder spiffeSocketPath(String spiffeSocketPath) {
-                this.spiffeSocketPath = spiffeSocketPath;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public KeyStoreOptions build() {
-                return new KeyStoreOptions(
-                        keyStorePath,
-                        trustStorePath,
-                        keyStorePass,
-                        trustStorePass,
-                        keyPass,
-                        keyStoreType,
-                        keyAlias,
-                        workloadApiClient,
-                        spiffeSocketPath
-                );
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         public Path getKeyStorePath() {
-            return keyStorePath;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Path getTrustStorePath() {
-            return trustStorePath;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public KeyStoreType getKeyStoreType() {
-            return keyStoreType;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public String getKeyStorePass() {
-            return keyStorePass;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public String getTrustStorePass() {
-            return trustStorePass;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public String getKeyPass() {
-            return keyPass;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public String getKeyAlias() {
-            return keyAlias;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public String getSpiffeSocketPath() {
-            return spiffeSocketPath;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public WorkloadApiClient getWorkloadApiClient() {
-            return workloadApiClient;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) return true;
-            if (!(o instanceof KeyStoreOptions)) return false;
-            KeyStoreOptions that = (KeyStoreOptions) o;
-            return Objects.equals(keyStorePath, that.keyStorePath)
-                    && Objects.equals(trustStorePath, that.trustStorePath)
-                    && Objects.equals(keyStoreType, that.keyStoreType)
-                    && Objects.equals(keyStorePass, that.keyStorePass)
-                    && Objects.equals(trustStorePass, that.trustStorePass)
-                    && Objects.equals(keyPass, that.keyPass)
-                    && Objects.equals(keyAlias, that.keyAlias)
-                    && Objects.equals(spiffeSocketPath, that.spiffeSocketPath)
-                    && Objects.equals(workloadApiClient, that.workloadApiClient);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(
-                    keyStorePath,
-                    trustStorePath,
-                    keyStoreType,
-                    keyStorePass,
-                    trustStorePass,
-                    keyPass,
-                    keyAlias,
-                    spiffeSocketPath,
-                    workloadApiClient
-            );
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "KeyStoreOptions(" +
-                    "keyStorePath=" + keyStorePath +
-                    ", trustStorePath=" + trustStorePath +
-                    ", keyStoreType=" + keyStoreType +
-                    ", keyStorePass='[PROTECTED]'" +
-                    ", trustStorePass='[PROTECTED]'" +
-                    ", keyPass='[PROTECTED]'" +
-                    ", keyAlias='" + keyAlias + '\'' +
-                    ", spiffeSocketPath='" + spiffeSocketPath + '\'' +
-                    ", workloadApiClient=" + workloadApiClient +
-                    ')';
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

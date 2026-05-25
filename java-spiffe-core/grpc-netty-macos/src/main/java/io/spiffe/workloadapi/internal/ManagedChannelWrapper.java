@@ -2,7 +2,6 @@ package io.spiffe.workloadapi.internal;
 
 import io.grpc.ManagedChannel;
 import io.netty.channel.EventLoopGroup;
-
 import java.io.Closeable;
 
 /**
@@ -14,6 +13,7 @@ import java.io.Closeable;
 public class ManagedChannelWrapper implements Closeable {
 
     private final ManagedChannel managedChannel;
+
     private final EventLoopGroup eventLoopGroup;
 
     /**
@@ -39,13 +39,10 @@ public class ManagedChannelWrapper implements Closeable {
 
     @Override
     public void close() {
-        if (eventLoopGroup != null) {
-            eventLoopGroup.shutdownGracefully();
-        }
-        managedChannel.shutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ManagedChannel getChannel() {
-        return managedChannel;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

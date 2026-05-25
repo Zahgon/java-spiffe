@@ -5,7 +5,6 @@ import io.spiffe.internal.AsymmetricKeyAlgorithm;
 import io.spiffe.internal.CertificateUtils;
 import io.spiffe.internal.KeyFileFormat;
 import io.spiffe.spiffeid.SpiffeId;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,13 +46,7 @@ public class X509Svid {
      */
     String hint;
 
-
-    private X509Svid(
-            final SpiffeId spiffeId,
-            final List<X509Certificate> chain,
-            final PrivateKey privateKey,
-            final String hint
-    ) {
+    private X509Svid(final SpiffeId spiffeId, final List<X509Certificate> chain, final PrivateKey privateKey, final String hint) {
         this.spiffeId = spiffeId;
         this.chain = chain;
         this.privateKey = privateKey;
@@ -61,11 +54,11 @@ public class X509Svid {
     }
 
     public SpiffeId getSpiffeId() {
-        return this.spiffeId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PrivateKey getPrivateKey() {
-        return this.privateKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -74,7 +67,7 @@ public class X509Svid {
      * @return the Leaf X.509 certificate of the chain
      */
     public X509Certificate getLeaf() {
-        return chain.get(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -83,9 +76,8 @@ public class X509Svid {
      * @return the SVID hint
      */
     public String getHint() {
-        return hint;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * Returns the chain of X.509 certificates.
@@ -93,7 +85,7 @@ public class X509Svid {
      * @return the chain of X.509 certificates
      */
     public List<X509Certificate> getChain() {
-        return Collections.unmodifiableList(chain);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -106,26 +98,8 @@ public class X509Svid {
      * @return an instance of {@link X509Svid}
      * @throws X509SvidException if there is an error parsing the given certsFilePath or the privateKeyFilePath
      */
-    public static X509Svid load(Path certsFilePath, Path privateKeyFilePath)
-            throws X509SvidException {
-
-        Objects.requireNonNull(certsFilePath, "certsFilePath must not be null");
-        Objects.requireNonNull(privateKeyFilePath, "privateKeyFilePath must not be null");
-
-        final byte[] certsBytes;
-        try {
-            certsBytes = Files.readAllBytes(certsFilePath);
-        } catch (IOException e) {
-            throw new X509SvidException("Cannot read certificate file", e);
-        }
-
-        final byte[] privateKeyBytes;
-        try {
-            privateKeyBytes = Files.readAllBytes(privateKeyFilePath);
-        } catch (IOException e) {
-            throw new X509SvidException("Cannot read private key file", e);
-        }
-        return createX509Svid(certsBytes, privateKeyBytes, KeyFileFormat.PEM, null);
+    public static X509Svid load(Path certsFilePath, Path privateKeyFilePath) throws X509SvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -139,12 +113,8 @@ public class X509Svid {
      * @return a {@link X509Svid} parsed from the given certBytes and privateKeyBytes
      * @throws X509SvidException if the given certsBytes or privateKeyBytes cannot be parsed
      */
-    public static X509Svid parse(byte[] certsBytes, byte[] privateKeyBytes)
-            throws X509SvidException {
-
-        Objects.requireNonNull(certsBytes, "certsBytes must not be null");
-        Objects.requireNonNull(privateKeyBytes, "privateKeyBytes must not be null");
-        return parse(certsBytes, privateKeyBytes, null);
+    public static X509Svid parse(byte[] certsBytes, byte[] privateKeyBytes) throws X509SvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -159,9 +129,8 @@ public class X509Svid {
      * @return a {@link X509Svid} parsed from the given certBytes and privateKeyBytes
      * @throws X509SvidException if the given certsBytes or privateKeyBytes cannot be parsed
      */
-    public static X509Svid parse(byte[] certsBytes, byte[] privateKeyBytes, final String hint)
-            throws X509SvidException {
-        return createX509Svid(certsBytes, privateKeyBytes, KeyFileFormat.PEM, hint);
+    public static X509Svid parse(byte[] certsBytes, byte[] privateKeyBytes, final String hint) throws X509SvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -175,11 +144,8 @@ public class X509Svid {
      * @return a {@link X509Svid} parsed from the given certBytes and privateKeyBytes
      * @throws X509SvidException if the given certsBytes or privateKeyBytes cannot be parsed
      */
-    public static X509Svid parseRaw(byte[] certsBytes,
-                                    byte[] privateKeyBytes) throws X509SvidException {
-        Objects.requireNonNull(certsBytes, "certsBytes must not be null");
-        Objects.requireNonNull(privateKeyBytes, "privateKeyBytes must not be null");
-        return parseRaw(certsBytes, privateKeyBytes, null);
+    public static X509Svid parseRaw(byte[] certsBytes, byte[] privateKeyBytes) throws X509SvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -194,12 +160,8 @@ public class X509Svid {
      * @return a {@link X509Svid} parsed from the given certBytes and privateKeyBytes
      * @throws X509SvidException if the given certsBytes or privateKeyBytes cannot be parsed
      */
-    public static X509Svid parseRaw(byte[] certsBytes,
-                                    byte[] privateKeyBytes,
-                                    String hint) throws X509SvidException {
-        Objects.requireNonNull(certsBytes, "certsBytes must not be null");
-        Objects.requireNonNull(privateKeyBytes, "privateKeyBytes must not be null");
-        return createX509Svid(certsBytes, privateKeyBytes, KeyFileFormat.DER, hint);
+    public static X509Svid parseRaw(byte[] certsBytes, byte[] privateKeyBytes, String hint) throws X509SvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -208,26 +170,19 @@ public class X509Svid {
      * @return the chain of certificates as an array of {@link X509Certificate}
      */
     public X509Certificate[] getChainArray() {
-        return chain.toArray(new X509Certificate[0]);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static X509Svid createX509Svid(final byte[] certsBytes,
-                                           final byte[] privateKeyBytes,
-                                           final KeyFileFormat keyFileFormat,
-                                           final String hint) throws X509SvidException {
-
+    private static X509Svid createX509Svid(final byte[] certsBytes, final byte[] privateKeyBytes, final KeyFileFormat keyFileFormat, final String hint) throws X509SvidException {
         final List<X509Certificate> x509Certificates = generateX509Certificates(certsBytes);
         final PrivateKey privateKey = generatePrivateKey(privateKeyBytes, keyFileFormat, x509Certificates);
         final SpiffeId spiffeId = getSpiffeId(x509Certificates);
-
         validateLeafSpiffeId(spiffeId);
         validateLeafCertificate(x509Certificates.get(0));
-
         // there are intermediate CA certificates
         if (x509Certificates.size() > 1) {
             validateSigningCertificates(x509Certificates);
         }
-
         return new X509Svid(spiffeId, x509Certificates, privateKey, hint);
     }
 
@@ -250,34 +205,26 @@ public class X509Svid {
         return spiffeId;
     }
 
-    private static void validateLeafHasSingleUriSan(final X509Certificate leaf)
-            throws CertificateException, X509SvidException {
+    private static void validateLeafHasSingleUriSan(final X509Certificate leaf) throws CertificateException, X509SvidException {
         final Collection<List<?>> subjectAlternativeNames = leaf.getSubjectAlternativeNames();
-
         int uriSanCount = 0;
         if (subjectAlternativeNames != null) {
             for (List<?> sanEntry : subjectAlternativeNames) {
                 if (sanEntry == null || sanEntry.isEmpty()) {
                     continue;
                 }
-
                 Object sanType = sanEntry.get(0);
                 if (sanType instanceof Integer && (Integer) sanType == URI_SAN_TYPE) {
                     uriSanCount++;
                 }
             }
         }
-
         if (uriSanCount != 1) {
             throw new X509SvidException("Leaf certificate must contain exactly one URI SAN");
         }
     }
 
-    private static PrivateKey generatePrivateKey(final byte[] privateKeyBytes,
-                                                 final KeyFileFormat keyFileFormat,
-                                                 final List<X509Certificate> x509Certificates)
-            throws X509SvidException {
-
+    private static PrivateKey generatePrivateKey(final byte[] privateKeyBytes, final KeyFileFormat keyFileFormat, final List<X509Certificate> x509Certificates) throws X509SvidException {
         final String publicKeyCertAlgorithm = x509Certificates.get(0).getPublicKey().getAlgorithm();
         final AsymmetricKeyAlgorithm algorithm = AsymmetricKeyAlgorithm.parse(publicKeyCertAlgorithm);
         final PrivateKey privateKey;

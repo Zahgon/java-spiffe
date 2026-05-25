@@ -1,7 +1,6 @@
 package io.spiffe.provider;
 
 import org.apache.commons.lang3.StringUtils;
-
 import java.security.Security;
 
 /**
@@ -22,12 +21,7 @@ final class EnvironmentUtils {
      * @return a String with a value
      */
     static String getProperty(final String variableName, final String defaultValue) {
-        final String value = getProperty(variableName);
-        if (StringUtils.isNotBlank(value)) {
-            return value;
-        }
-
-        return defaultValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -38,15 +32,6 @@ final class EnvironmentUtils {
      * @return a String with a value
      */
     static String getProperty(final String variableName) {
-        String value;
-        value = System.getProperty(variableName);
-        if (StringUtils.isNotBlank(value)) {
-            return value;
-        }
-        value = Security.getProperty(variableName);
-        if (StringUtils.isNotBlank(value)) {
-            return value;
-        }
-        return "";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

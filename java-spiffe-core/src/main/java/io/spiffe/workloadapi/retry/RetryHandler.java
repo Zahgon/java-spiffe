@@ -10,7 +10,9 @@ import java.util.concurrent.TimeUnit;
 public class RetryHandler {
 
     private final ScheduledExecutorService executor;
+
     private final ExponentialBackoffPolicy exponentialBackoffPolicy;
+
     private Duration nextDelay;
 
     private int retryCount;
@@ -28,16 +30,7 @@ public class RetryHandler {
      * @param runnable the task to be scheduled for execution
      */
     public void scheduleRetry(final Runnable runnable) {
-        if (executor.isShutdown()) {
-            return;
-        }
-
-        if (exponentialBackoffPolicy.reachedMaxRetries(retryCount)) {
-            return;
-        }
-        executor.schedule(runnable, nextDelay.getSeconds(), TimeUnit.SECONDS);
-        nextDelay = exponentialBackoffPolicy.nextDelay(nextDelay);
-        retryCount++;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -45,22 +38,21 @@ public class RetryHandler {
      * @return true is a new retry should be performs, according the the Retry Policy
      */
     public boolean shouldRetry() {
-        return !exponentialBackoffPolicy.reachedMaxRetries(retryCount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Reset state of RetryHandle to initial values.
      */
     public void reset() {
-        nextDelay = exponentialBackoffPolicy.getInitialDelay();
-        retryCount = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Duration getNextDelay() {
-        return nextDelay;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getRetryCount() {
-        return retryCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

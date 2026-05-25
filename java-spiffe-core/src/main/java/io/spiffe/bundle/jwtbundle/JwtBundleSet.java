@@ -3,7 +3,6 @@ package io.spiffe.bundle.jwtbundle;
 import io.spiffe.bundle.BundleSource;
 import io.spiffe.exception.BundleNotFoundException;
 import io.spiffe.spiffeid.TrustDomain;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
@@ -32,17 +31,7 @@ public final class JwtBundleSet implements BundleSource<JwtBundle> {
      * @return a {@link JwtBundleSet}
      */
     public static JwtBundleSet of(Collection<JwtBundle> bundles) {
-        Objects.requireNonNull(bundles, "bundles must not be null");
-
-        if (bundles.size() == 0) {
-            throw new IllegalArgumentException("JwtBundle collection is empty");
-        }
-        final Map<TrustDomain, JwtBundle> bundleMap = new ConcurrentHashMap<>();
-        for (JwtBundle bundle : bundles) {
-            Objects.requireNonNull(bundle, "bundle must not be null");
-            bundleMap.put(bundle.getTrustDomain(), bundle);
-        }
-        return new JwtBundleSet(bundleMap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -51,7 +40,7 @@ public final class JwtBundleSet implements BundleSource<JwtBundle> {
      * @return a {@link JwtBundleSet}
      */
     public static JwtBundleSet emptySet() {
-        return new JwtBundleSet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -63,13 +52,7 @@ public final class JwtBundleSet implements BundleSource<JwtBundle> {
      */
     @Override
     public JwtBundle getBundleForTrustDomain(TrustDomain trustDomain) throws BundleNotFoundException {
-        Objects.requireNonNull(trustDomain, "trustDomain must not be null");
-
-        JwtBundle bundle = bundles.get(trustDomain);
-        if (bundle == null) {
-            throw new BundleNotFoundException(String.format("No JWT bundle for trust domain %s", trustDomain));
-        }
-        return bundle;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -78,7 +61,7 @@ public final class JwtBundleSet implements BundleSource<JwtBundle> {
      * @return the map of JWT bundles keyed by trust domain
      */
     public Map<TrustDomain, JwtBundle> getBundles() {
-        return Collections.unmodifiableMap(bundles);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -88,27 +71,21 @@ public final class JwtBundleSet implements BundleSource<JwtBundle> {
      * @param jwtBundle an instance of a JwtBundle.
      */
     public void put(JwtBundle jwtBundle) {
-        Objects.requireNonNull(jwtBundle, "jwtBundle must not be null");
-        bundles.put(jwtBundle.getTrustDomain(), jwtBundle);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof JwtBundleSet)) return false;
-        JwtBundleSet that = (JwtBundleSet) o;
-        return Objects.equals(bundles, that.bundles);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(bundles);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "JwtBundleSet(" +
-                "bundles=" + bundles +
-                ')';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

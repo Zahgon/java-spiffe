@@ -4,7 +4,6 @@ import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.workloadapi.DefaultX509Source;
 import io.spiffe.workloadapi.X509Source;
 import org.apache.commons.lang3.StringUtils;
-
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
@@ -38,41 +37,20 @@ public final class SpiffeSslContextFactory {
      * @throws NoSuchAlgorithmException if there is a problem creating the SSL context
      * @throws KeyManagementException   if there is a problem initializing the SSL context
      */
-    public static SSLContext getSslContext(SslContextOptions options)
-            throws NoSuchAlgorithmException, KeyManagementException {
-        Objects.requireNonNull(options, "options must not be null");
-
-        if (options.x509Source == null) {
-            throw new IllegalArgumentException("x509Source option must not be null, an X.509 Source must be provided");
-        }
-
-        if (!options.acceptAnySpiffeId && options.acceptedSpiffeIdsSupplier == null) {
-            throw new IllegalArgumentException("SSL context should be configured either with a Supplier " +
-                    "of accepted SPIFFE IDs or with acceptAnySpiffeId=true");
-        }
-
-        final SSLContext sslContext = newSslContext(options);
-        final TrustManager[] trustManagers = newTrustManager(options);
-        final KeyManager[] keyManagers = new SpiffeKeyManagerFactory().engineGetKeyManagers(options.x509Source);
-
-        sslContext.init(keyManagers, trustManagers, null);
-        return sslContext;
+    public static SSLContext getSslContext(SslContextOptions options) throws NoSuchAlgorithmException, KeyManagementException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static TrustManager[] newTrustManager(final SslContextOptions options) {
         if (options.acceptAnySpiffeId) {
             return new SpiffeTrustManagerFactory().engineGetTrustManagersAcceptAnySpiffeId(options.x509Source);
         }
-
         final TrustManager[] trustManager;
         if (options.acceptedSpiffeIdsSupplier != null) {
-            trustManager =
-                    new SpiffeTrustManagerFactory()
-                            .engineGetTrustManagers(options.x509Source, options.acceptedSpiffeIdsSupplier);
+            trustManager = new SpiffeTrustManagerFactory().engineGetTrustManagers(options.x509Source, options.acceptedSpiffeIdsSupplier);
         } else {
             trustManager = new SpiffeTrustManagerFactory().engineGetTrustManagers(options.x509Source);
         }
-
         return trustManager;
     }
 
@@ -99,15 +77,14 @@ public final class SpiffeSslContextFactory {
     public static class SslContextOptions {
 
         private String sslProtocol;
+
         private X509Source x509Source;
+
         private Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier;
+
         private boolean acceptAnySpiffeId;
 
-        public SslContextOptions(
-                final String sslProtocol,
-                final X509Source x509Source,
-                final Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier,
-                final boolean acceptAnySpiffeId) {
+        public SslContextOptions(final String sslProtocol, final X509Source x509Source, final Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier, final boolean acceptAnySpiffeId) {
             this.x509Source = x509Source;
             this.acceptedSpiffeIdsSupplier = acceptedSpiffeIdsSupplier;
             this.sslProtocol = sslProtocol;
@@ -115,89 +92,72 @@ public final class SpiffeSslContextFactory {
         }
 
         public String getSslProtocol() {
-            return sslProtocol;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public X509Source getX509Source() {
-            return x509Source;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Supplier<Set<SpiffeId>> getAcceptedSpiffeIdsSupplier() {
-            return acceptedSpiffeIdsSupplier;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean isAcceptAnySpiffeId() {
-            return acceptAnySpiffeId;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static SslContextOptionsBuilder builder() {
-            return new SslContextOptionsBuilder();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static class SslContextOptionsBuilder {
+
             private String sslProtocol;
+
             private X509Source x509Source;
+
             private Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier;
+
             private boolean acceptAnySpiffeId;
 
             SslContextOptionsBuilder() {
             }
 
             public SslContextOptionsBuilder sslProtocol(String sslProtocol) {
-                this.sslProtocol = sslProtocol;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public SslContextOptionsBuilder x509Source(X509Source x509Source) {
-                this.x509Source = x509Source;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
-            public SslContextOptionsBuilder acceptedSpiffeIdsSupplier(
-                    Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier) {
-                this.acceptedSpiffeIdsSupplier = acceptedSpiffeIdsSupplier;
-                return this;
+            public SslContextOptionsBuilder acceptedSpiffeIdsSupplier(Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public SslContextOptionsBuilder acceptAnySpiffeId() {
-                this.acceptAnySpiffeId = true;
-                return this;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             public SslContextOptions build() {
-                return new SslContextOptions(
-                        sslProtocol,
-                        x509Source,
-                        acceptedSpiffeIdsSupplier,
-                        acceptAnySpiffeId
-                );
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) return true;
-            if (!(o instanceof SslContextOptions)) return false;
-            SslContextOptions that = (SslContextOptions) o;
-            return acceptAnySpiffeId == that.acceptAnySpiffeId
-                    && Objects.equals(sslProtocol, that.sslProtocol)
-                    && Objects.equals(x509Source, that.x509Source)
-                    && Objects.equals(acceptedSpiffeIdsSupplier, that.acceptedSpiffeIdsSupplier);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(sslProtocol, x509Source, acceptedSpiffeIdsSupplier, acceptAnySpiffeId);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "SslContextOptions(" +
-                    "sslProtocol=" + sslProtocol +
-                    ", x509Source=" + x509Source +
-                    ", acceptedSpiffeIdsSupplier=" + acceptedSpiffeIdsSupplier +
-                    ", acceptAnySpiffeId=" + acceptAnySpiffeId +
-                    ')';
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

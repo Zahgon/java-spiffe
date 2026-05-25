@@ -2,7 +2,6 @@ package io.spiffe.provider;
 
 import java.security.Provider;
 import java.security.Security;
-
 import static io.spiffe.provider.SpiffeProviderConstants.PROVIDER_NAME;
 
 /**
@@ -47,11 +46,9 @@ import static io.spiffe.provider.SpiffeProviderConstants.PROVIDER_NAME;
  */
 public final class SpiffeProvider extends Provider {
 
-    private static final String SPIFFE_KEY_MANAGER_FACTORY =
-            String.format("KeyManagerFactory.%s", SpiffeProviderConstants.ALGORITHM);
+    private static final String SPIFFE_KEY_MANAGER_FACTORY = String.format("KeyManagerFactory.%s", SpiffeProviderConstants.ALGORITHM);
 
-    private static final String SPIFFE_TRUST_MANAGER_FACTORY =
-            String.format("TrustManagerFactory.%s", SpiffeProviderConstants.ALGORITHM);
+    private static final String SPIFFE_TRUST_MANAGER_FACTORY = String.format("TrustManagerFactory.%s", SpiffeProviderConstants.ALGORITHM);
 
     private static final String SPIFFE_KEYSTORE = String.format("KeyStore.%s", SpiffeProviderConstants.ALGORITHM);
 
@@ -67,13 +64,10 @@ public final class SpiffeProvider extends Provider {
         super.put(SPIFFE_KEYSTORE, SpiffeKeyStore.class.getName());
     }
 
-
     /**
      * Installs this provider implementation.
      */
     public static void install() {
-        if (Security.getProvider(PROVIDER_NAME) == null) {
-            Security.addProvider(new SpiffeProvider());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

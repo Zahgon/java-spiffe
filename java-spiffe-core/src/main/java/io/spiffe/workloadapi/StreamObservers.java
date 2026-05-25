@@ -11,180 +11,30 @@ import io.spiffe.exception.X509ContextException;
 import io.spiffe.workloadapi.grpc.SpiffeWorkloadAPIGrpc;
 import io.spiffe.workloadapi.grpc.Workload;
 import io.spiffe.workloadapi.retry.RetryHandler;
-
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 final class StreamObservers {
 
-    private static final Logger log =
-            Logger.getLogger(StreamObservers.class.getName());
+    private static final Logger log = Logger.getLogger(StreamObservers.class.getName());
 
     private static final String INVALID_ARGUMENT = "INVALID_ARGUMENT";
+
     private static final String STREAM_IS_COMPLETED = "Workload API stream is completed";
 
     private StreamObservers() {
     }
 
-    static StreamObserver<Workload.X509SVIDResponse> getX509ContextStreamObserver(
-            final Watcher<X509Context> watcher,
-            final RetryHandler retryHandler,
-            final Context.CancellableContext cancellableContext,
-            final SpiffeWorkloadAPIGrpc.SpiffeWorkloadAPIStub workloadApiAsyncStub) {
-
-        return new StreamObserver<Workload.X509SVIDResponse>() {
-            @Override
-            public void onNext(final Workload.X509SVIDResponse value) {
-                try {
-                    final X509Context x509Context = GrpcConversionUtils.toX509Context(value);
-                    watcher.onUpdate(x509Context);
-                    retryHandler.reset();
-                } catch (X509ContextException e) {
-                    watcher.onError(new X509ContextException("Error processing X.509 Context update", e));
-                }
-            }
-
-            @Override
-            public void onError(final Throwable t) {
-                if (Status.fromThrowable(t).getCode() != Status.Code.CANCELLED) {
-                    log.log(Level.SEVERE, "X.509 context observer error", t);
-                }
-                handleWatchX509ContextError(t);
-            }
-
-            private void handleWatchX509ContextError(final Throwable t) {
-                if (isErrorNotRetryable(t)) {
-                    watcher.onError(new X509ContextException("Cancelling X.509 Context watch", t));
-                } else {
-                    handleX509ContextRetry(t);
-                }
-            }
-
-            private void handleX509ContextRetry(Throwable t) {
-                if (retryHandler.shouldRetry()) {
-                    log.log(Level.FINE, "Retrying connecting to Workload API to register X.509 context watcher");
-                    retryHandler.scheduleRetry(() ->
-                            cancellableContext.run(
-                                    () -> workloadApiAsyncStub.fetchX509SVID(newX509SvidRequest(),
-                                            this)));
-                } else {
-                    watcher.onError(new X509ContextException("Cancelling X.509 Context watch", t));
-                }
-            }
-
-            @Override
-            public void onCompleted() {
-                cancellableContext.close();
-                log.info(STREAM_IS_COMPLETED);
-            }
-        };
+    static StreamObserver<Workload.X509SVIDResponse> getX509ContextStreamObserver(final Watcher<X509Context> watcher, final RetryHandler retryHandler, final Context.CancellableContext cancellableContext, final SpiffeWorkloadAPIGrpc.SpiffeWorkloadAPIStub workloadApiAsyncStub) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static StreamObserver<Workload.X509BundlesResponse> getX509BundlesStreamObserver(
-            final Watcher<X509BundleSet> watcher,
-            final RetryHandler retryHandler,
-            final Context.CancellableContext cancellableContext,
-            final SpiffeWorkloadAPIGrpc.SpiffeWorkloadAPIStub workloadApiAsyncStub) {
-
-        return new StreamObserver<Workload.X509BundlesResponse>() {
-            @Override
-            public void onNext(final Workload.X509BundlesResponse value) {
-                try {
-                    final X509BundleSet x509Context = GrpcConversionUtils.toX509BundleSet(value);
-                    watcher.onUpdate(x509Context);
-                    retryHandler.reset();
-                } catch (X509BundleException e) {
-                    watcher.onError(new X509ContextException("Error processing X.509 bundles update", e));
-                }
-            }
-
-            @Override
-            public void onError(final Throwable t) {
-                if (Status.fromThrowable(t).getCode() != Status.Code.CANCELLED) {
-                    log.log(Level.SEVERE, "X.509 bundles observer error", t);
-                }
-                handleWatchX509BundlesError(t);
-            }
-
-            private void handleWatchX509BundlesError(final Throwable t) {
-                if (isErrorNotRetryable(t)) {
-                    watcher.onError(new X509ContextException("Cancelling X.509 bundles watch", t));
-                } else {
-                    handleX509BundlesRetry(t);
-                }
-            }
-
-            private void handleX509BundlesRetry(Throwable t) {
-                if (retryHandler.shouldRetry()) {
-                    log.log(Level.FINE, "Retrying connecting to Workload API to register X.509 bundles watcher");
-                    retryHandler.scheduleRetry(() ->
-                            cancellableContext.run(
-                                    () -> workloadApiAsyncStub.fetchX509Bundles(newX509BundlesRequest(),
-                                            this)));
-                } else {
-                    watcher.onError(new X509BundleException("Cancelling X.509 bundles watch", t));
-                }
-            }
-
-            @Override
-            public void onCompleted() {
-                cancellableContext.close();
-                log.info(STREAM_IS_COMPLETED);
-            }
-        };
+    static StreamObserver<Workload.X509BundlesResponse> getX509BundlesStreamObserver(final Watcher<X509BundleSet> watcher, final RetryHandler retryHandler, final Context.CancellableContext cancellableContext, final SpiffeWorkloadAPIGrpc.SpiffeWorkloadAPIStub workloadApiAsyncStub) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static StreamObserver<Workload.JWTBundlesResponse> getJwtBundleStreamObserver(
-            final Watcher<JwtBundleSet> watcher,
-            final RetryHandler retryHandler,
-            final Context.CancellableContext cancellableContext,
-            final SpiffeWorkloadAPIGrpc.SpiffeWorkloadAPIStub workloadApiAsyncStub) {
-        return new StreamObserver<Workload.JWTBundlesResponse>() {
-
-            @Override
-            public void onNext(final Workload.JWTBundlesResponse value) {
-                try {
-                    final JwtBundleSet jwtBundleSet = GrpcConversionUtils.toJwtBundleSet(value);
-                    watcher.onUpdate(jwtBundleSet);
-                    retryHandler.reset();
-                } catch (JwtBundleException e) {
-                    watcher.onError(new JwtBundleException("Error processing JWT bundles update", e));
-                }
-            }
-
-            @Override
-            public void onError(final Throwable t) {
-                if (Status.fromThrowable(t).getCode() != Status.Code.CANCELLED) {
-                    log.log(Level.SEVERE, "JWT observer error", t);
-                }
-                handleWatchJwtBundleError(t);
-            }
-
-            private void handleWatchJwtBundleError(final Throwable t) {
-                if (isErrorNotRetryable(t)) {
-                    watcher.onError(new JwtBundleException("Cancelling JWT Bundles watch", t));
-                } else {
-                    handleJwtBundleRetry(t);
-                }
-            }
-
-            private void handleJwtBundleRetry(Throwable t) {
-                if (retryHandler.shouldRetry()) {
-                    log.log(Level.FINE, "Retrying connecting to Workload API to register JWT Bundles watcher");
-                    retryHandler.scheduleRetry(() ->
-                            cancellableContext.run(() -> workloadApiAsyncStub.fetchJWTBundles(newJwtBundlesRequest(),
-                                    this)));
-                } else {
-                    watcher.onError(new JwtBundleException("Cancelling JWT Bundles watch", t));
-                }
-            }
-
-            @Override
-            public void onCompleted() {
-                cancellableContext.close();
-                log.info(STREAM_IS_COMPLETED);
-            }
-        };
+    static StreamObserver<Workload.JWTBundlesResponse> getJwtBundleStreamObserver(final Watcher<JwtBundleSet> watcher, final RetryHandler retryHandler, final Context.CancellableContext cancellableContext, final SpiffeWorkloadAPIGrpc.SpiffeWorkloadAPIStub workloadApiAsyncStub) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static boolean isErrorNotRetryable(Throwable t) {

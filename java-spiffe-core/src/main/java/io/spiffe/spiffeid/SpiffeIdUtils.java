@@ -1,7 +1,6 @@
 package io.spiffe.spiffeid;
 
 import com.google.common.collect.Sets;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,7 +10,6 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
 /**
@@ -38,11 +36,7 @@ public final class SpiffeIdUtils {
      * @throws IllegalArgumentException if any of the SPIFFE IDs in the file cannot be parsed
      */
     public static Set<SpiffeId> getSpiffeIdSetFromFile(final Path spiffeIdsFile) throws IOException {
-        try (Stream<String> lines = Files.lines(spiffeIdsFile)) {
-            return lines
-                    .map(SpiffeId::parse)
-                    .collect(Collectors.toSet());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -55,18 +49,7 @@ public final class SpiffeIdUtils {
      * @throws IllegalArgumentException is the separator provided is not valid
      */
     public static Set<SpiffeId> toSetOfSpiffeIds(final String spiffeIds, final char separator) {
-        if (isBlank(spiffeIds)) {
-            return Collections.emptySet();
-        }
-
-        if (!SUPPORTED_SEPARATORS.contains(separator)) {
-            throw new IllegalArgumentException("Separator character is not supported.");
-        }
-
-        String[] array = parseArray(spiffeIds, separator);
-        return Arrays.stream(array)
-                .map(SpiffeId::parse)
-                .collect(Collectors.toSet());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -77,12 +60,11 @@ public final class SpiffeIdUtils {
      * @throws IllegalArgumentException is the string provided is blank
      */
     public static Set<SpiffeId> toSetOfSpiffeIds(final String spiffeIds) {
-        return toSetOfSpiffeIds(spiffeIds, DEFAULT_CHAR_SEPARATOR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String[] parseArray(final String spiffeIds, final char separator) {
         String regex = Pattern.quote(String.valueOf(separator));
         return spiffeIds.trim().split(regex);
     }
-
 }

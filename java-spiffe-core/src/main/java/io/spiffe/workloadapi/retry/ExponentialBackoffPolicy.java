@@ -29,11 +29,7 @@ public class ExponentialBackoffPolicy {
 
     private UnaryOperator<Duration> backoffFunction = d -> d.multipliedBy(backoffMultiplier);
 
-    public ExponentialBackoffPolicy(Duration initialDelay,
-                                    Duration maxDelay,
-                                    int maxRetries,
-                                    int backoffMultiplier) {
-
+    public ExponentialBackoffPolicy(Duration initialDelay, Duration maxDelay, int maxRetries, int backoffMultiplier) {
         this.initialDelay = initialDelay != null ? initialDelay : Duration.ofSeconds(1);
         this.maxDelay = maxDelay != null ? maxDelay : Duration.ofSeconds(60);
         this.maxRetries = maxRetries != 0 ? maxRetries : UNLIMITED_RETRIES;
@@ -45,62 +41,57 @@ public class ExponentialBackoffPolicy {
     }
 
     public Duration getInitialDelay() {
-        return initialDelay;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Duration getMaxDelay() {
-        return maxDelay;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getMaxRetries() {
-        return maxRetries;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getBackoffMultiplier() {
-        return backoffMultiplier;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public UnaryOperator<Duration> getBackoffFunction() {
-        return backoffFunction;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Builder builder() {
-        return new Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static final class Builder {
+
         private Duration initialDelay;
+
         private Duration maxDelay;
+
         private int maxRetries;
+
         private int backoffMultiplier;
 
         public Builder initialDelay(Duration initialDelay) {
-            this.initialDelay = initialDelay;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder maxDelay(Duration maxDelay) {
-            this.maxDelay = maxDelay;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder maxRetries(int maxRetries) {
-            this.maxRetries = maxRetries;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder backoffMultiplier(int backoffMultiplier) {
-            this.backoffMultiplier = backoffMultiplier;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ExponentialBackoffPolicy build() {
-            return new ExponentialBackoffPolicy(
-                    initialDelay,
-                    maxDelay,
-                    maxRetries,
-                    backoffMultiplier
-            );
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -112,11 +103,7 @@ public class ExponentialBackoffPolicy {
      * @return a {@link Duration} representing the next delay
      */
     public Duration nextDelay(final Duration currentDelay) {
-        // current delay didn't exceed maxDelay already
-        if (currentDelay.compareTo(maxDelay) < 0) {
-            return calculateNextDelay(currentDelay);
-        }
-        return maxDelay;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -127,7 +114,7 @@ public class ExponentialBackoffPolicy {
      * @return true if the number of retries reached the max number of retries, false otherwise
      */
     public boolean reachedMaxRetries(final int retriesCount) {
-        return maxRetries != UNLIMITED_RETRIES && retriesCount >= maxRetries;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Duration calculateNextDelay(final Duration currentDelay) {
@@ -140,29 +127,16 @@ public class ExponentialBackoffPolicy {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ExponentialBackoffPolicy)) return false;
-        ExponentialBackoffPolicy that = (ExponentialBackoffPolicy) o;
-        return maxRetries == that.maxRetries &&
-                backoffMultiplier == that.backoffMultiplier &&
-                Objects.equals(initialDelay, that.initialDelay) &&
-                Objects.equals(maxDelay, that.maxDelay) &&
-                Objects.equals(backoffFunction, that.backoffFunction);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(initialDelay, maxDelay, maxRetries, backoffMultiplier, backoffFunction);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "ExponentialBackoffPolicy(" +
-                "initialDelay=" + initialDelay +
-                ", maxDelay=" + maxDelay +
-                ", maxRetries=" + maxRetries +
-                ", backoffMultiplier=" + backoffMultiplier +
-                ", backoffFunction=" + backoffFunction +
-                ')';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

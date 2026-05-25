@@ -2,9 +2,7 @@ package io.spiffe.spiffeid;
 
 import io.spiffe.exception.InvalidSpiffeIdException;
 import org.apache.commons.lang3.StringUtils;
-
 import java.util.Objects;
-
 import static io.spiffe.spiffeid.TrustDomain.isValidTrustDomainChar;
 
 /**
@@ -15,16 +13,25 @@ import static io.spiffe.spiffeid.TrustDomain.isValidTrustDomainChar;
 public final class SpiffeId {
 
     static final String SPIFFE_SCHEME = "spiffe";
+
     static final String SCHEME_PREFIX = SPIFFE_SCHEME + "://";
 
     static final String EMPTY = "Cannot be empty";
+
     static final String MISSING_TRUST_DOMAIN = "Trust domain is missing";
+
     static final String WRONG_SCHEME = "Scheme is missing or invalid";
+
     static final String BAD_TRUST_DOMAIN_CHAR = "Trust domain characters are limited to lowercase letters, numbers, dots, dashes, and underscores";
+
     static final String BAD_PATH_SEGMENT_CHAR = "Path segment characters are limited to letters, numbers, dots, dashes, and underscores";
+
     static final String DOT_SEGMENT = "Path cannot contain dot segments";
+
     static final String EMPTY_SEGMENT = "Path cannot contain empty segments";
+
     static final String TRAILING_SLASH = "Path cannot have a trailing slash";
+
     static final String MISSING_LEADING_SLASH = "Path must start with '/'";
 
     private final TrustDomain trustDomain;
@@ -48,16 +55,7 @@ public final class SpiffeId {
      * @throws InvalidSpiffeIdException if a given path segment contains an invalid char or empty or dot segment
      */
     public static SpiffeId fromSegments(TrustDomain trustDomain, String... segments) {
-        Objects.requireNonNull(trustDomain, "trustDomain must not be null");
-
-        StringBuilder path = new StringBuilder();
-        for (String p : segments) {
-            validatePathSegment(p);
-            path.append('/');
-            path.append(p);
-        }
-
-        return new SpiffeId(trustDomain, path.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,47 +67,7 @@ public final class SpiffeId {
      * @throws InvalidSpiffeIdException if the given string id contain an invalid scheme, invalid char or empty or dot segment
      */
     public static SpiffeId parse(final String id) {
-        if (StringUtils.isBlank(id)) {
-            throw new IllegalArgumentException(EMPTY);
-        }
-
-        int schemeSeparatorIndex = id.indexOf("://");
-        if (schemeSeparatorIndex <= 0) {
-            throw new InvalidSpiffeIdException(WRONG_SCHEME);
-        }
-
-        String scheme = id.substring(0, schemeSeparatorIndex);
-        if (!SPIFFE_SCHEME.equalsIgnoreCase(scheme)) {
-            throw new InvalidSpiffeIdException(WRONG_SCHEME);
-        }
-
-        String rest = id.substring(schemeSeparatorIndex + 3);
-
-        int i = 0;
-        for (char c : rest.toCharArray()) {
-            if (c == '/') {
-                break;
-            }
-            char normalized = Character.toLowerCase(c);
-            if (!isValidTrustDomainChar(normalized)) {
-                throw new InvalidSpiffeIdException(BAD_TRUST_DOMAIN_CHAR);
-            }
-            i++;
-        }
-
-        if (i == 0) {
-            throw new InvalidSpiffeIdException(MISSING_TRUST_DOMAIN);
-        }
-
-        String td = rest.substring(0, i);
-        String path = rest.substring(i);
-
-        if (StringUtils.isNotBlank(path)) {
-            validatePath(path);
-        }
-
-        String normalizedTrustDomain = td.toLowerCase();
-        return new SpiffeId(new TrustDomain(normalizedTrustDomain), path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,7 +78,7 @@ public final class SpiffeId {
      * <code>false</code> otherwise
      */
     public boolean memberOf(final TrustDomain trustDomain) {
-        return this.trustDomain.equals(trustDomain);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -129,7 +87,7 @@ public final class SpiffeId {
      */
     @Override
     public String toString() {
-        return String.format("%s://%s%s", SPIFFE_SCHEME, this.trustDomain.toString(), this.path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -137,37 +95,16 @@ public final class SpiffeId {
      *  See https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md#22-path
      */
     public static void validatePath(String path) {
-        if (StringUtils.isBlank(path)) {
-            throw new InvalidSpiffeIdException(EMPTY);
-        }
-
-        if (!path.startsWith("/")) {
-            throw new InvalidSpiffeIdException(MISSING_LEADING_SLASH);
-        }
-
-        // Keep trailing empty segments so "/a/" is distinguished from "/a"
-        String[] segments = path.substring(1).split("/", -1);
-        for (int i = 0; i < segments.length; i++) {
-            String segment = segments[i];
-            boolean lastSegment = i == segments.length - 1;
-
-            if (segment.isEmpty()) {
-                throw new InvalidSpiffeIdException(lastSegment ? TRAILING_SLASH : EMPTY_SEGMENT);
-            }
-
-            validatePathSegment(segment);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void validatePathSegment(String segment) {
         if (StringUtils.isEmpty(segment)) {
             throw new InvalidSpiffeIdException(EMPTY);
         }
-
         if (".".equals(segment) || "..".equals(segment)) {
             throw new InvalidSpiffeIdException(DOT_SEGMENT);
         }
-
         for (char c : segment.toCharArray()) {
             if (!isValidPathSegmentChar(c)) {
                 throw new InvalidSpiffeIdException(BAD_PATH_SEGMENT_CHAR);
@@ -186,24 +123,20 @@ public final class SpiffeId {
     }
 
     public TrustDomain getTrustDomain() {
-        return trustDomain;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getPath() {
-        return path;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof SpiffeId)) return false;
-        SpiffeId spiffeId = (SpiffeId) o;
-        return Objects.equals(trustDomain, spiffeId.trustDomain) &&
-                Objects.equals(path, spiffeId.path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(trustDomain, path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

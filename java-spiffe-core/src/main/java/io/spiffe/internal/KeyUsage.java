@@ -14,11 +14,11 @@ public enum KeyUsage {
     CRL_SIGN(6),
     ENCIPHER_ONLY(7),
     DECIPHER_ONLY(8);
-    
+
     private final int index;
 
     public int index() {
-        return index;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     KeyUsage(final int index) {

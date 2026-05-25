@@ -2,9 +2,7 @@ package io.spiffe.spiffeid;
 
 import io.spiffe.exception.InvalidSpiffeIdException;
 import org.apache.commons.lang3.StringUtils;
-
 import java.util.Objects;
-
 import static io.spiffe.spiffeid.SpiffeId.BAD_TRUST_DOMAIN_CHAR;
 
 /**
@@ -28,22 +26,7 @@ public final class TrustDomain {
      * @throws InvalidSpiffeIdException if the given string contains an invalid char.
      */
     public static TrustDomain parse(String idOrName) {
-        Objects.requireNonNull(idOrName, "idOrName must not be null");
-
-        if (StringUtils.isBlank(idOrName)) {
-            throw new IllegalArgumentException("Trust domain is missing");
-        }
-
-        // Heuristic: if the input resembles a SPIFFE ID or a URI scheme
-        // (e.g. spiffe://..., spiffe:/..., or <scheme>:/...), delegate parsing
-        // to SpiffeId.parse() so scheme-related errors are reported consistently.
-        if (idOrName.contains(":/")) {
-            return SpiffeId.parse(idOrName).getTrustDomain();
-        }
-
-        String normalizedName = idOrName.toLowerCase();
-        validateTrustDomainName(normalizedName);
-        return new TrustDomain(normalizedName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -54,7 +37,7 @@ public final class TrustDomain {
      * @throws InvalidSpiffeIdException if the given path segments contain invalid chars or empty or dot segments
      */
     public SpiffeId newSpiffeId(final String... segments) {
-        return SpiffeId.fromSegments(this, segments);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -64,7 +47,7 @@ public final class TrustDomain {
      */
     @Override
     public String toString() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -73,43 +56,28 @@ public final class TrustDomain {
      * @return a String formatted as a SPIFFE ID
      */
     public String toIdString() {
-        return SpiffeId.SPIFFE_SCHEME + "://" + name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static void validateTrustDomainName(final String name) {
-        for (char c : name.toCharArray()) {
-            if (!isValidTrustDomainChar(c)) {
-                throw new InvalidSpiffeIdException(BAD_TRUST_DOMAIN_CHAR);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static boolean isValidTrustDomainChar(char c) {
-        if (c >= 'a' && c <= 'z') {
-            return true;
-        }
-
-        if (c >= '0' && c <= '9') {
-            return true;
-        }
-
-        return c == '-' || c == '.' || c == '_';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof TrustDomain)) return false;
-        TrustDomain that = (TrustDomain) o;
-        return Objects.equals(name, that.name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

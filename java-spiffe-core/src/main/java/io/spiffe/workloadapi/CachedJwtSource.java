@@ -1,6 +1,5 @@
 package io.spiffe.workloadapi;
 
-
 import io.spiffe.bundle.jwtbundle.JwtBundle;
 import io.spiffe.bundle.jwtbundle.JwtBundleSet;
 import io.spiffe.bundle.x509bundle.X509Bundle;
@@ -9,7 +8,6 @@ import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.spiffeid.TrustDomain;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 import org.apache.commons.lang3.tuple.ImmutablePair;
-
 import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
@@ -21,7 +19,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
 import static io.spiffe.workloadapi.internal.ThreadUtils.await;
 
 /**
@@ -31,23 +28,22 @@ import static io.spiffe.workloadapi.internal.ThreadUtils.await;
  */
 public class CachedJwtSource implements JwtSource {
 
-    private static final Logger log =
-            Logger.getLogger(CachedJwtSource.class.getName());
+    private static final Logger log = Logger.getLogger(CachedJwtSource.class.getName());
 
     static final String TIMEOUT_SYSTEM_PROPERTY = "spiffe.newJwtSource.timeout";
 
-    static final Duration DEFAULT_TIMEOUT =
-            Duration.parse(System.getProperty(TIMEOUT_SYSTEM_PROPERTY, "PT0S"));
+    static final Duration DEFAULT_TIMEOUT = Duration.parse(System.getProperty(TIMEOUT_SYSTEM_PROPERTY, "PT0S"));
 
     // Synchronized map of JWT SVIDs, keyed by a pair of SPIFFE ID and a Set of audiences strings.
     // This map is used to cache the JWT SVIDs and avoid fetching them from the Workload API.
-    private final
-    Map<ImmutablePair<SpiffeId, Set<String>>, List<JwtSvid>> jwtSvids = new ConcurrentHashMap<>();
+    private final Map<ImmutablePair<SpiffeId, Set<String>>, List<JwtSvid>> jwtSvids = new ConcurrentHashMap<>();
 
     private JwtBundleSet bundles;
 
     private final WorkloadApiClient workloadApiClient;
+
     private volatile boolean closed;
+
     private Clock clock;
 
     // private constructor
@@ -69,8 +65,7 @@ public class CachedJwtSource implements JwtSource {
      * @throws JwtSourceException             if the source could not be initialized
      */
     public static JwtSource newSource() throws JwtSourceException, SocketEndpointAddressException {
-        JwtSourceOptions options = JwtSourceOptions.builder().initTimeout(DEFAULT_TIMEOUT).build();
-        return newSource(options);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -90,28 +85,8 @@ public class CachedJwtSource implements JwtSource {
      * @throws SocketEndpointAddressException if the address to the Workload API is not valid
      * @throws JwtSourceException             if the source could not be initialized
      */
-    public static JwtSource newSource(JwtSourceOptions options)
-            throws SocketEndpointAddressException, JwtSourceException {
-        Objects.requireNonNull(options, "options must not be null");
-
-        if (options.getWorkloadApiClient() == null) {
-            options.setWorkloadApiClient(createClient(options));
-        }
-
-        if (options.getInitTimeout() == null) {
-            options.setInitTimeout(DEFAULT_TIMEOUT);
-        }
-
-        CachedJwtSource jwtSource = new CachedJwtSource(options.getWorkloadApiClient());
-
-        try {
-            jwtSource.init(options.getInitTimeout());
-        } catch (Exception e) {
-            jwtSource.close();
-            throw new JwtSourceException("Error creating JWT source", e);
-        }
-
-        return jwtSource;
+    public static JwtSource newSource(JwtSourceOptions options) throws SocketEndpointAddressException, JwtSourceException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -125,11 +100,7 @@ public class CachedJwtSource implements JwtSource {
      */
     @Override
     public JwtSvid fetchJwtSvid(final String audience, final String... extraAudiences) throws JwtSvidException {
-        if (isClosed()) {
-            throw new IllegalStateException("JWT SVID source is closed");
-        }
-
-        return getJwtSvids(audience, extraAudiences).get(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -140,13 +111,8 @@ public class CachedJwtSource implements JwtSource {
      * @throws IllegalStateException if the source is closed
      */
     @Override
-    public JwtSvid fetchJwtSvid(final SpiffeId subject, final String audience, final String... extraAudiences)
-            throws JwtSvidException {
-        if (isClosed()) {
-            throw new IllegalStateException("JWT SVID source is closed");
-        }
-
-        return getJwtSvids(subject, audience, extraAudiences).get(0);
+    public JwtSvid fetchJwtSvid(final SpiffeId subject, final String audience, final String... extraAudiences) throws JwtSvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -158,11 +124,7 @@ public class CachedJwtSource implements JwtSource {
      */
     @Override
     public List<JwtSvid> fetchJwtSvids(final String audience, final String... extraAudiences) throws JwtSvidException {
-        if (isClosed()) {
-            throw new IllegalStateException("JWT SVID source is closed");
-        }
-
-        return getJwtSvids(audience, extraAudiences);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -173,13 +135,8 @@ public class CachedJwtSource implements JwtSource {
      * @throws IllegalStateException if the source is closed
      */
     @Override
-    public List<JwtSvid> fetchJwtSvids(final SpiffeId subject, final String audience, final String... extraAudiences)
-            throws JwtSvidException {
-        if (isClosed()) {
-            throw new IllegalStateException("JWT SVID source is closed");
-        }
-
-        return getJwtSvids(subject, audience, extraAudiences);
+    public List<JwtSvid> fetchJwtSvids(final SpiffeId subject, final String audience, final String... extraAudiences) throws JwtSvidException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -191,10 +148,7 @@ public class CachedJwtSource implements JwtSource {
      */
     @Override
     public JwtBundle getBundleForTrustDomain(TrustDomain trustDomain) throws BundleNotFoundException {
-        if (isClosed()) {
-            throw new IllegalStateException("JWT bundle source is closed");
-        }
-        return bundles.getBundleForTrustDomain(trustDomain);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -204,18 +158,7 @@ public class CachedJwtSource implements JwtSource {
      */
     @Override
     public void close() {
-        if (!closed) {
-            synchronized (this) {
-                if (!closed) {
-                    try {
-                        workloadApiClient.close();
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                    closed = true;
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Check if the jwtSvids map contains the cacheKey, returns it if it does and the JWT SVID has not passed its half lifetime.
@@ -225,12 +168,10 @@ public class CachedJwtSource implements JwtSource {
     private List<JwtSvid> getJwtSvids(SpiffeId subject, String audience, String... extraAudiences) throws JwtSvidException {
         Set<String> audiencesSet = getAudienceSet(audience, extraAudiences);
         ImmutablePair<SpiffeId, Set<String>> cacheKey = new ImmutablePair<>(subject, audiencesSet);
-
         List<JwtSvid> svidList = jwtSvids.get(cacheKey);
         if (svidList != null && !svidList.isEmpty() && !isTokenPastHalfLifetime(svidList.get(0))) {
             return svidList;
         }
-
         // even using ConcurrentHashMap, there is a possibility of multiple threads trying to fetch new JWT SVIDs at the same time.
         synchronized (this) {
             // Check again if the jwtSvids map contains the cacheKey, and return the entry if it exists and the JWT SVID has not passed its half lifetime.
@@ -240,7 +181,6 @@ public class CachedJwtSource implements JwtSource {
             if (svidList != null && !svidList.isEmpty() && !isTokenPastHalfLifetime(svidList.get(0))) {
                 return svidList;
             }
-
             if (cacheKey.left == null) {
                 svidList = workloadApiClient.fetchJwtSvids(audience, extraAudiences);
             } else {
@@ -276,11 +216,9 @@ public class CachedJwtSource implements JwtSource {
         return now.isAfter(halfLifeInstant);
     }
 
-
     private void init(final Duration timeout) throws TimeoutException {
         CountDownLatch done = new CountDownLatch(1);
         setJwtBundlesWatcher(done);
-
         boolean success;
         if (timeout.isZero()) {
             await(done);
@@ -295,18 +233,15 @@ public class CachedJwtSource implements JwtSource {
 
     private void setJwtBundlesWatcher(final CountDownLatch done) {
         workloadApiClient.watchJwtBundles(new Watcher<JwtBundleSet>() {
+
             @Override
             public void onUpdate(final JwtBundleSet update) {
-                log.log(Level.INFO, "Received JwtBundleSet update");
-                setJwtBundleSet(update);
-                done.countDown();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(final Throwable error) {
-                log.log(Level.SEVERE, "Error in JwtBundleSet watcher", error);
-                done.countDown();
-                throw new WatcherException("Error fetching JwtBundleSet", error);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
     }
@@ -323,17 +258,13 @@ public class CachedJwtSource implements JwtSource {
         }
     }
 
-    private static WorkloadApiClient createClient(JwtSourceOptions options)
-            throws SocketEndpointAddressException {
-        DefaultWorkloadApiClient.ClientOptions clientOptions = DefaultWorkloadApiClient.ClientOptions
-                .builder()
-                .spiffeSocketPath(options.getSpiffeSocketPath())
-                .build();
+    private static WorkloadApiClient createClient(JwtSourceOptions options) throws SocketEndpointAddressException {
+        DefaultWorkloadApiClient.ClientOptions clientOptions = DefaultWorkloadApiClient.ClientOptions.builder().spiffeSocketPath(options.getSpiffeSocketPath()).build();
         return DefaultWorkloadApiClient.newClient(clientOptions);
     }
 
     void setClock(Clock clock) {
-        this.clock = clock;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Visible for testing only.
@@ -341,10 +272,6 @@ public class CachedJwtSource implements JwtSource {
     // (e.g. empty cached lists) without relying on reflection or timing-based
     // behavior, which would be more brittle and less safe.
     void putCachedJwtSvidsForTest(SpiffeId subject, Set<String> audiences, List<JwtSvid> svids) {
-        Objects.requireNonNull(subject, "subject must not be null");
-        Objects.requireNonNull(audiences, "audiences must not be null");
-        Objects.requireNonNull(svids, "svids must not be null");
-        ImmutablePair<SpiffeId, Set<String>> cacheKey = new ImmutablePair<>(subject, new HashSet<>(audiences));
-        jwtSvids.put(cacheKey, new ArrayList<>(svids));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

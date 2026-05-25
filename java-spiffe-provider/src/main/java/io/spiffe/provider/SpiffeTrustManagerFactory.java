@@ -9,14 +9,12 @@ import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.spiffeid.SpiffeIdUtils;
 import io.spiffe.workloadapi.DefaultX509Source;
 import io.spiffe.workloadapi.X509Source;
-
 import javax.net.ssl.ManagerFactoryParameters;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactorySpi;
 import java.security.KeyStore;
 import java.util.Set;
 import java.util.function.Supplier;
-
 import static io.spiffe.provider.SpiffeProviderConstants.SSL_SPIFFE_ACCEPT_ALL_PROPERTY;
 import static io.spiffe.provider.SpiffeProviderConstants.SSL_SPIFFE_ACCEPT_PROPERTY;
 
@@ -36,11 +34,9 @@ import static io.spiffe.provider.SpiffeProviderConstants.SSL_SPIFFE_ACCEPT_PROPE
  */
 public class SpiffeTrustManagerFactory extends TrustManagerFactorySpi {
 
-    private static final boolean ACCEPT_ANY_SPIFFE_ID =
-            Boolean.parseBoolean(EnvironmentUtils.getProperty(SSL_SPIFFE_ACCEPT_ALL_PROPERTY, "false"));
+    private static final boolean ACCEPT_ANY_SPIFFE_ID = Boolean.parseBoolean(EnvironmentUtils.getProperty(SSL_SPIFFE_ACCEPT_ALL_PROPERTY, "false"));
 
-    private static final Supplier<Set<SpiffeId>> DEFAULT_SPIFFE_ID_SET_SUPPLIER =
-            () -> SpiffeIdUtils.toSetOfSpiffeIds(EnvironmentUtils.getProperty(SSL_SPIFFE_ACCEPT_PROPERTY));
+    private static final Supplier<Set<SpiffeId>> DEFAULT_SPIFFE_ID_SET_SUPPLIER = () -> SpiffeIdUtils.toSetOfSpiffeIds(EnvironmentUtils.getProperty(SSL_SPIFFE_ACCEPT_PROPERTY));
 
     /**
      * Creates a {@link TrustManager} initialized with the {@link DefaultX509Source} instance
@@ -56,23 +52,7 @@ public class SpiffeTrustManagerFactory extends TrustManagerFactorySpi {
      */
     @Override
     public TrustManager[] engineGetTrustManagers() {
-
-        final X509Source x509Source;
-        try {
-            x509Source = X509SourceManager.getX509Source();
-        } catch (X509SourceException e) {
-            throw new SpiffeProviderException("The X.509 source could not be created", e);
-        } catch (SocketEndpointAddressException e) {
-            throw new SpiffeProviderException("The Workload API Socket endpoint address configured is not valid", e);
-        }
-
-        final SpiffeTrustManager spiffeTrustManager;
-        if (ACCEPT_ANY_SPIFFE_ID) {
-            spiffeTrustManager = new SpiffeTrustManager(x509Source);
-        } else {
-            spiffeTrustManager = new SpiffeTrustManager(x509Source, DEFAULT_SPIFFE_ID_SET_SUPPLIER);
-        }
-        return new TrustManager[]{spiffeTrustManager};
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -87,14 +67,7 @@ public class SpiffeTrustManagerFactory extends TrustManagerFactorySpi {
      * is {@link SpiffeTrustManager}
      */
     public TrustManager[] engineGetTrustManagers(BundleSource<X509Bundle> x509BundleSource) {
-        final SpiffeTrustManager spiffeTrustManager;
-
-        if (ACCEPT_ANY_SPIFFE_ID) {
-            spiffeTrustManager = new SpiffeTrustManager(x509BundleSource);
-        } else {
-            spiffeTrustManager = new SpiffeTrustManager(x509BundleSource, DEFAULT_SPIFFE_ID_SET_SUPPLIER);
-        }
-        return new TrustManager[]{spiffeTrustManager};
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -105,8 +78,7 @@ public class SpiffeTrustManagerFactory extends TrustManagerFactorySpi {
      * @return an instance of a {@link TrustManager} wrapped in an array. The actual type returned is {@link SpiffeTrustManager}
      */
     public TrustManager[] engineGetTrustManagersAcceptAnySpiffeId(BundleSource<X509Bundle> x509BundleSource) {
-        final SpiffeTrustManager spiffeTrustManager = new SpiffeTrustManager(x509BundleSource);
-        return new TrustManager[]{spiffeTrustManager};
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -117,21 +89,17 @@ public class SpiffeTrustManagerFactory extends TrustManagerFactorySpi {
      * @param acceptedSpiffeIdsSupplier a Supplier to provide a set of SPIFFE IDs that are accepted
      * @return an instance of a {@link TrustManager} wrapped in an array. The actual type returned is {@link SpiffeTrustManager}
      */
-    public TrustManager[] engineGetTrustManagers(
-            BundleSource<X509Bundle> x509BundleSource,
-            Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier) {
-
-        final SpiffeTrustManager spiffeTrustManager = new SpiffeTrustManager(x509BundleSource, acceptedSpiffeIdsSupplier);
-        return new TrustManager[]{spiffeTrustManager};
+    public TrustManager[] engineGetTrustManagers(BundleSource<X509Bundle> x509BundleSource, Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void engineInit(final KeyStore keyStore) {
-        // no implementation needed
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void engineInit(final ManagerFactoryParameters managerFactoryParameters) {
-        // no implementation needed
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

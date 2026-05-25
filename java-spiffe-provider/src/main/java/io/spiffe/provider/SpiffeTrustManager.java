@@ -6,7 +6,6 @@ import io.spiffe.exception.BundleNotFoundException;
 import io.spiffe.internal.CertificateUtils;
 import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.svid.x509svid.X509SvidValidator;
-
 import javax.net.ssl.SSLEngine;
 import javax.net.ssl.X509ExtendedTrustManager;
 import java.net.Socket;
@@ -30,6 +29,7 @@ public final class SpiffeTrustManager extends X509ExtendedTrustManager {
     };
 
     private final BundleSource<X509Bundle> x509BundleSource;
+
     private final SpiffeIdVerifier spiffeIdVerifier;
 
     /**
@@ -41,8 +41,7 @@ public final class SpiffeTrustManager extends X509ExtendedTrustManager {
      * @param x509BundleSource          an implementation of a {@link BundleSource}
      * @param acceptedSpiffeIdsSupplier a {@link Supplier} of a Set of accepted SPIFFE IDs.
      */
-    public SpiffeTrustManager(BundleSource<X509Bundle> x509BundleSource,
-                              Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier) {
+    public SpiffeTrustManager(BundleSource<X509Bundle> x509BundleSource, Supplier<Set<SpiffeId>> acceptedSpiffeIdsSupplier) {
         Objects.requireNonNull(x509BundleSource, "x509BundleSource must not be null");
         Objects.requireNonNull(acceptedSpiffeIdsSupplier, "acceptedSpiffeIdsSupplier must not be null");
         this.x509BundleSource = x509BundleSource;
@@ -59,8 +58,7 @@ public final class SpiffeTrustManager extends X509ExtendedTrustManager {
      * @param x509BundleSource an implementation of a {@link BundleSource}
      * @param spiffeIdVerifier a {@link SpiffeIdVerifier} that will be called to determine if a peer's SPIFFE ID is acceptable
      */
-    public SpiffeTrustManager(BundleSource<X509Bundle> x509BundleSource,
-                              SpiffeIdVerifier spiffeIdVerifier) {
+    public SpiffeTrustManager(BundleSource<X509Bundle> x509BundleSource, SpiffeIdVerifier spiffeIdVerifier) {
         Objects.requireNonNull(x509BundleSource, "x509BundleSource must not be null");
         Objects.requireNonNull(spiffeIdVerifier, "spiffeIdVerifier must not be null");
         this.x509BundleSource = x509BundleSource;
@@ -96,10 +94,8 @@ public final class SpiffeTrustManager extends X509ExtendedTrustManager {
      * @throws CertificateException when the chain or the SPIFFE ID presented are not trusted.
      */
     @Override
-    public void checkClientTrusted(X509Certificate[] chain, String authType)
-            throws CertificateException {
-        Objects.requireNonNull(chain, "chain must not be null");
-        validatePeerChain(chain);
+    public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -115,51 +111,45 @@ public final class SpiffeTrustManager extends X509ExtendedTrustManager {
      * @throws CertificateException when the chain or the SPIFFE ID presented are not trusted.
      */
     @Override
-    public void checkServerTrusted(X509Certificate[] chain, String authType)
-            throws CertificateException {
-        Objects.requireNonNull(chain, "chain must not be null");
-        validatePeerChain(chain);
+    public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public X509Certificate[] getAcceptedIssuers() {
-        return new X509Certificate[0];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * {@link #checkClientTrusted(X509Certificate[], String)}
      */
     @Override
-    public void checkClientTrusted(X509Certificate[] chain, final String authType, final Socket socket)
-            throws CertificateException {
-        checkClientTrusted(chain, authType);
+    public void checkClientTrusted(X509Certificate[] chain, final String authType, final Socket socket) throws CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * {@link #checkServerTrusted(X509Certificate[], String)}
      */
     @Override
-    public void checkServerTrusted(X509Certificate[] chain, final String authType, final Socket socket)
-            throws CertificateException {
-        checkServerTrusted(chain, authType);
+    public void checkServerTrusted(X509Certificate[] chain, final String authType, final Socket socket) throws CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * {@link #checkClientTrusted(X509Certificate[], String)}
      */
     @Override
-    public void checkClientTrusted(X509Certificate[] chain, final String authType, final SSLEngine sslEngine)
-            throws CertificateException {
-        checkClientTrusted(chain, authType);
+    public void checkClientTrusted(X509Certificate[] chain, final String authType, final SSLEngine sslEngine) throws CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * {@link #checkServerTrusted(X509Certificate[], String)}
      */
     @Override
-    public void checkServerTrusted(X509Certificate[] chain, final String authType, final SSLEngine sslEngine)
-            throws CertificateException {
-        checkServerTrusted(chain, authType);
+    public void checkServerTrusted(X509Certificate[] chain, final String authType, final SSLEngine sslEngine) throws CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Check that the SPIFFE ID in the peer's certificate is accepted and the chain can be validated with a
@@ -171,7 +161,6 @@ public final class SpiffeTrustManager extends X509ExtendedTrustManager {
         } catch (SpiffeVerificationException e) {
             throw new CertificateException(e.getMessage(), e);
         }
-
         try {
             X509SvidValidator.verifyChain(Arrays.asList(chain), x509BundleSource);
         } catch (BundleNotFoundException e) {

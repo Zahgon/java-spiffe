@@ -12,7 +12,6 @@ import io.spiffe.exception.BundleNotFoundException;
 import io.spiffe.exception.JwtBundleException;
 import io.spiffe.spiffeid.TrustDomain;
 import org.apache.commons.lang3.StringUtils;
-
 import java.io.IOException;
 import java.nio.file.Path;
 import java.security.KeyException;
@@ -48,8 +47,7 @@ public final class JwtBundle implements BundleSource<JwtBundle> {
      * @param trustDomain    a {@link TrustDomain} to associate to the JwtBundle
      * @param jwtAuthorities a Map of public Keys
      */
-    public JwtBundle(TrustDomain trustDomain,
-                     Map<String, PublicKey> jwtAuthorities) {
+    public JwtBundle(TrustDomain trustDomain, Map<String, PublicKey> jwtAuthorities) {
         this.trustDomain = Objects.requireNonNull(trustDomain, "trustDomain must not be null");
         Objects.requireNonNull(jwtAuthorities, "jwtAuthorities must not be null");
         this.jwtAuthorities = new ConcurrentHashMap<>(jwtAuthorities);
@@ -66,19 +64,8 @@ public final class JwtBundle implements BundleSource<JwtBundle> {
      * @throws JwtBundleException if there is an error reading or parsing the file, or if a keyId is empty
      * @throws KeyException       if the bundle file contains a key type that is not supported
      */
-    public static JwtBundle load(TrustDomain trustDomain,
-                                 Path bundlePath)
-            throws KeyException, JwtBundleException {
-        Objects.requireNonNull(trustDomain, "trustDomain must not be null");
-        Objects.requireNonNull(bundlePath, "bundlePath must not be null");
-
-        try {
-            JWKSet jwkSet = JWKSet.load(bundlePath.toFile());
-            return toJwtBundle(trustDomain, jwkSet);
-        } catch (IllegalArgumentException | IOException | ParseException | JOSEException e) {
-            String error = "Could not load bundle from file: %s";
-            throw new JwtBundleException(String.format(error, bundlePath.toString()), e);
-        }
+    public static JwtBundle load(TrustDomain trustDomain, Path bundlePath) throws KeyException, JwtBundleException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -89,19 +76,8 @@ public final class JwtBundle implements BundleSource<JwtBundle> {
      * @return an instance of a {@link JwtBundle}
      * @throws JwtBundleException if there is an error reading or parsing the file, or if a keyId is empty
      */
-    public static JwtBundle parse(
-            TrustDomain trustDomain,
-            byte[] bundleBytes)
-            throws JwtBundleException {
-        Objects.requireNonNull(trustDomain, "trustDomain must not be null");
-        Objects.requireNonNull(bundleBytes, "bundleBytes must not be null");
-
-        try {
-            JWKSet jwkSet = JWKSet.parse(new String(bundleBytes));
-            return toJwtBundle(trustDomain, jwkSet);
-        } catch (ParseException | JOSEException | KeyException e) {
-            throw new JwtBundleException("Could not parse bundle from bytes", e);
-        }
+    public static JwtBundle parse(TrustDomain trustDomain, byte[] bundleBytes) throws JwtBundleException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -113,12 +89,7 @@ public final class JwtBundle implements BundleSource<JwtBundle> {
      */
     @Override
     public JwtBundle getBundleForTrustDomain(TrustDomain trustDomain) throws BundleNotFoundException {
-        Objects.requireNonNull(trustDomain, "trustDomain must not be null");
-        if (this.trustDomain.equals(trustDomain)) {
-            return this;
-        }
-        throw new BundleNotFoundException(
-                String.format("No JWT bundle found for trust domain %s", trustDomain));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -127,7 +98,7 @@ public final class JwtBundle implements BundleSource<JwtBundle> {
      * @return the JWT authorities in the bundle, keyed by key ID
      */
     public Map<String, PublicKey> getJwtAuthorities() {
-        return Collections.unmodifiableMap(jwtAuthorities);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -138,14 +109,7 @@ public final class JwtBundle implements BundleSource<JwtBundle> {
      * @throws AuthorityNotFoundException if no Authority is found associated to the Key ID
      */
     public PublicKey findJwtAuthority(String keyId) throws AuthorityNotFoundException {
-        Objects.requireNonNull(keyId, "keyId must not be null");
-        PublicKey key = jwtAuthorities.get(keyId);
-        if (key != null) {
-            return key;
-        }
-        throw new AuthorityNotFoundException(
-                String.format("No authority found for the trust domain %s and key id %s",
-                        this.trustDomain, keyId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -155,8 +119,7 @@ public final class JwtBundle implements BundleSource<JwtBundle> {
      * @return true if the bundle has a JWT authority with the given key ID.
      */
     public boolean hasJwtAuthority(String keyId) {
-        Objects.requireNonNull(keyId, "keyId must not be null");
-        return jwtAuthorities.containsKey(keyId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -167,12 +130,7 @@ public final class JwtBundle implements BundleSource<JwtBundle> {
      * @param jwtAuthority a PublicKey
      */
     public void putJwtAuthority(String keyId, PublicKey jwtAuthority) {
-        Objects.requireNonNull(keyId, "keyId must not be null");
-        Objects.requireNonNull(jwtAuthority, "jwtAuthority must not be null");
-        if (StringUtils.isBlank(keyId)) {
-            throw new IllegalArgumentException("KeyId cannot be empty");
-        }
-        jwtAuthorities.put(keyId, jwtAuthority);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -181,17 +139,12 @@ public final class JwtBundle implements BundleSource<JwtBundle> {
      * @param keyId The key id of the JWT authority to be removed
      */
     public void removeJwtAuthority(String keyId) {
-        Objects.requireNonNull(keyId, "keyId must not be null");
-        jwtAuthorities.remove(keyId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static JwtBundle toJwtBundle(TrustDomain trustDomain,
-                                         JWKSet jwkSet)
-            throws JwtBundleException, JOSEException, ParseException, KeyException {
-
+    private static JwtBundle toJwtBundle(TrustDomain trustDomain, JWKSet jwkSet) throws JwtBundleException, JOSEException, ParseException, KeyException {
         Objects.requireNonNull(trustDomain, "trustDomain must not be null");
         Objects.requireNonNull(jwkSet, "jwkSet must not be null");
-
         final Map<String, PublicKey> authorities = new ConcurrentHashMap<>();
         for (JWK jwk : jwkSet.getKeys()) {
             String keyId = getKeyId(jwk);
@@ -210,15 +163,11 @@ public final class JwtBundle implements BundleSource<JwtBundle> {
         return keyId;
     }
 
-    private static PublicKey getPublicKey(final JWK jwk)
-            throws JOSEException, ParseException, KeyException {
+    private static PublicKey getPublicKey(final JWK jwk) throws JOSEException, ParseException, KeyException {
         Objects.requireNonNull(jwk, "jwk must not be null");
-
-        JwtSignatureAlgorithm.Family family =
-                JwtSignatureAlgorithm.Family.parse(jwk.getKeyType().getValue());
-
+        JwtSignatureAlgorithm.Family family = JwtSignatureAlgorithm.Family.parse(jwk.getKeyType().getValue());
         final PublicKey publicKey;
-        switch (family) {
+        switch(family) {
             case EC:
                 publicKey = ECKey.parse(jwk.toJSONString()).toPublicKey();
                 break;
@@ -226,35 +175,27 @@ public final class JwtBundle implements BundleSource<JwtBundle> {
                 publicKey = RSAKey.parse(jwk.toJSONString()).toPublicKey();
                 break;
             default:
-                throw new KeyException(
-                        String.format("Key Type not supported: %s", jwk.getKeyType().getValue()));
+                throw new KeyException(String.format("Key Type not supported: %s", jwk.getKeyType().getValue()));
         }
         return publicKey;
     }
 
     public TrustDomain getTrustDomain() {
-        return trustDomain;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof JwtBundle)) return false;
-        JwtBundle jwtBundle = (JwtBundle) o;
-        return Objects.equals(trustDomain, jwtBundle.trustDomain) &&
-                Objects.equals(jwtAuthorities, jwtBundle.jwtAuthorities);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(trustDomain, jwtAuthorities);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "JwtBundle(" +
-                "trustDomain=" + trustDomain +
-                ", jwtAuthorities=" + jwtAuthorities +
-                ')';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

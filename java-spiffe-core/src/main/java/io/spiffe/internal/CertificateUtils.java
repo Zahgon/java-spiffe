@@ -2,7 +2,6 @@ package io.spiffe.internal;
 
 import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.spiffeid.TrustDomain;
-
 import java.io.ByteArrayInputStream;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
@@ -18,7 +17,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
-
 import static io.spiffe.internal.AsymmetricKeyAlgorithm.EC;
 import static io.spiffe.internal.AsymmetricKeyAlgorithm.RSA;
 import static io.spiffe.internal.KeyUsage.CRL_SIGN;
@@ -32,8 +30,11 @@ import static org.apache.commons.lang3.StringUtils.startsWith;
 public class CertificateUtils {
 
     private static final String SPIFFE_PREFIX = "spiffe://";
+
     private static final int SAN_VALUE_INDEX = 1;
+
     private static final String PUBLIC_KEY_INFRASTRUCTURE_ALGORITHM = "PKIX";
+
     private static final String X509_CERTIFICATE_TYPE = "X.509";
 
     private CertificateUtils() {
@@ -46,22 +47,7 @@ public class CertificateUtils {
      * @return a List of {@link X509Certificate}
      */
     public static List<X509Certificate> generateCertificates(final byte[] input) throws CertificateParsingException {
-        if (input.length == 0) {
-            throw new CertificateParsingException("No certificates found");
-        }
-
-        CertificateFactory certificateFactory = getCertificateFactory();
-
-        Collection<? extends Certificate> certificates;
-        try {
-            certificates = certificateFactory.generateCertificates(new ByteArrayInputStream(input));
-        } catch (CertificateException e) {
-            throw new CertificateParsingException("Certificate could not be parsed from cert bytes", e);
-        }
-
-        return certificates.stream()
-                .map(X509Certificate.class::cast)
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -73,8 +59,7 @@ public class CertificateUtils {
      * @throws NoSuchAlgorithmException
      */
     public static PrivateKey generatePrivateKey(final byte[] privateKeyBytes, AsymmetricKeyAlgorithm algorithm, KeyFileFormat keyFileFormat) throws InvalidKeySpecException, NoSuchAlgorithmException, InvalidKeyException {
-        EncodedKeySpec kspec = getEncodedKeySpec(privateKeyBytes, keyFileFormat);
-        return generatePrivateKeyWithSpec(kspec, algorithm);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -86,18 +71,7 @@ public class CertificateUtils {
      * @throws CertPathValidatorException
      */
     public static void validate(final List<X509Certificate> chain, final Collection<X509Certificate> trustedCerts) throws CertificateException, CertPathValidatorException {
-        if (chain == null || chain.size() == 0) {
-            throw new IllegalArgumentException("Chain of certificates is empty");
-        }
-        CertificateFactory certificateFactory = getCertificateFactory();
-        PKIXParameters pkixParameters;
-        try {
-            pkixParameters = toPkixParameters(trustedCerts);
-            CertPath certPath = certificateFactory.generateCertPath(chain);
-            getCertPathValidator().validate(certPath, pkixParameters);
-        } catch (InvalidAlgorithmParameterException | NoSuchAlgorithmException e) {
-            throw new CertificateException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -112,17 +86,7 @@ public class CertificateUtils {
      *                              the SAN extension cannot be decoded
      */
     public static SpiffeId getSpiffeId(final X509Certificate certificate) throws CertificateException {
-        List<String> spiffeIds = getSpiffeIds(certificate);
-
-        if (spiffeIds.size() > 1) {
-            throw new CertificateException("Certificate contains multiple SPIFFE IDs");
-        }
-
-        if (spiffeIds.isEmpty()) {
-            throw new CertificateException("Certificate does not contain SPIFFE ID in the URI SAN");
-        }
-
-        return SpiffeId.parse(spiffeIds.get(0));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -133,36 +97,23 @@ public class CertificateUtils {
      * @throws CertificateException
      */
     public static TrustDomain getTrustDomain(final List<X509Certificate> chain) throws CertificateException {
-        final SpiffeId spiffeId = getSpiffeId(chain.get(0));
-        return spiffeId.getTrustDomain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isCA(final X509Certificate cert) {
-        return cert.getBasicConstraints() != -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean hasKeyUsageCertSign(final X509Certificate cert) {
-        boolean[] keyUsage = cert.getKeyUsage();
-        if (keyUsage == null) {
-            return false;
-        }
-        return keyUsage[KEY_CERT_SIGN.index()];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean hasKeyUsageDigitalSignature(final X509Certificate cert) {
-        boolean[] keyUsage = cert.getKeyUsage();
-        if (keyUsage == null) {
-            return false;
-        }
-        return keyUsage[DIGITAL_SIGNATURE.index()];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean hasKeyUsageCRLSign(final X509Certificate cert) {
-        boolean[] keyUsage = cert.getKeyUsage();
-        if (keyUsage == null) {
-            return false;
-        }
-        return keyUsage[CRL_SIGN.index()];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static EncodedKeySpec getEncodedKeySpec(final byte[] privateKeyBytes, KeyFileFormat keyFileFormat) throws InvalidKeyException {
@@ -180,16 +131,12 @@ public class CertificateUtils {
         if (certificate.getSubjectAlternativeNames() == null) {
             return Collections.emptyList();
         }
-        return certificate.getSubjectAlternativeNames()
-                .stream()
-                .map(san -> (String) san.get(SAN_VALUE_INDEX))
-                .filter(uri -> startsWith(uri, SPIFFE_PREFIX))
-                .collect(Collectors.toList());
+        return certificate.getSubjectAlternativeNames().stream().map(san -> (String) san.get(SAN_VALUE_INDEX)).filter(uri -> startsWith(uri, SPIFFE_PREFIX)).collect(Collectors.toList());
     }
 
     private static PrivateKey generatePrivateKeyWithSpec(final EncodedKeySpec keySpec, AsymmetricKeyAlgorithm algorithm) throws NoSuchAlgorithmException, InvalidKeySpecException {
         PrivateKey privateKey = null;
-        switch (algorithm) {
+        switch(algorithm) {
             case EC:
                 privateKey = KeyFactory.getInstance(EC.value()).generatePrivate(keySpec);
                 break;
@@ -204,10 +151,7 @@ public class CertificateUtils {
         if (trustedCerts == null || trustedCerts.isEmpty()) {
             throw new CertificateException("No trusted Certs");
         }
-
-        PKIXParameters pkixParameters = new PKIXParameters(trustedCerts.stream()
-                .map(c -> new TrustAnchor(c, null))
-                .collect(Collectors.toSet()));
+        PKIXParameters pkixParameters = new PKIXParameters(trustedCerts.stream().map(c -> new TrustAnchor(c, null)).collect(Collectors.toSet()));
         pkixParameters.setRevocationEnabled(false);
         return pkixParameters;
     }

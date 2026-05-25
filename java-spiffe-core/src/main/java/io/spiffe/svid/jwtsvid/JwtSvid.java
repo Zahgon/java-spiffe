@@ -18,7 +18,6 @@ import io.spiffe.exception.JwtSvidException;
 import io.spiffe.internal.JwtSignatureAlgorithm;
 import io.spiffe.spiffeid.SpiffeId;
 import org.apache.commons.lang3.StringUtils;
-
 import java.security.PublicKey;
 import java.security.interfaces.ECPublicKey;
 import java.security.interfaces.RSAPublicKey;
@@ -29,6 +28,7 @@ import java.util.*;
  * Represents a SPIFFE JWT-SVID.
  */
 public class JwtSvid {
+
     /**
      * SPIFFE ID of the JWT-SVID as present in the 'sub' claim.
      */
@@ -66,16 +66,10 @@ public class JwtSvid {
     String hint;
 
     public static final String HEADER_TYP_JWT = "JWT";
+
     public static final String HEADER_TYP_JOSE = "JOSE";
 
-    private JwtSvid(SpiffeId spiffeId,
-                    Set<String> audience,
-                    Date issuedAt,
-                    Date expiry,
-                    Map<String, Object> claims,
-                    String token,
-                    String hint
-    ) {
+    private JwtSvid(SpiffeId spiffeId, Set<String> audience, Date issuedAt, Date expiry, Map<String, Object> claims, String token, String hint) {
         this.spiffeId = spiffeId;
         this.audience = audience;
         this.expiry = expiry;
@@ -109,15 +103,8 @@ public class JwtSvid {
      * @throws AuthorityNotFoundException if the authority cannot be found in the bundle using the value from
      *                                    the 'kid' header
      */
-    public static JwtSvid parseAndValidate(String token,
-                                           BundleSource<JwtBundle> jwtBundleSource,
-                                           Set<String> audience)
-            throws JwtSvidException, BundleNotFoundException, AuthorityNotFoundException {
-        Objects.requireNonNull(token, "token must not be null");
-        Objects.requireNonNull(jwtBundleSource, "jwtBundleSource must not be null");
-        Objects.requireNonNull(audience, "audience must not be null");
-
-        return parseAndValidate(token, jwtBundleSource, audience, null);
+    public static JwtSvid parseAndValidate(String token, BundleSource<JwtBundle> jwtBundleSource, Set<String> audience) throws JwtSvidException, BundleNotFoundException, AuthorityNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -145,44 +132,8 @@ public class JwtSvid {
      * @throws AuthorityNotFoundException if the authority cannot be found in the bundle using the value from
      *                                    the 'kid' header
      */
-    public static JwtSvid parseAndValidate(String token,
-                                           BundleSource<JwtBundle> jwtBundleSource,
-                                           Set<String> audience,
-                                           String hint
-    )
-            throws JwtSvidException, BundleNotFoundException, AuthorityNotFoundException {
-        Objects.requireNonNull(token, "token must not be null");
-        Objects.requireNonNull(jwtBundleSource, "jwtBundleSource must not be null");
-        Objects.requireNonNull(audience, "audience must not be null");
-
-        if (StringUtils.isBlank(token)) {
-            throw new IllegalArgumentException("token cannot be blank");
-        }
-
-        final SignedJWT signedJwt = getSignedJWT(token);
-        validateTypeHeader(signedJwt.getHeader());
-
-        JwtSignatureAlgorithm algorithm = parseAlgorithm(signedJwt.getHeader().getAlgorithm());
-
-        final JWTClaimsSet claimsSet = getJwtClaimsSet(signedJwt);
-        validateAudience(claimsSet.getAudience(), audience);
-
-        final Date issuedAt = claimsSet.getIssueTime();
-
-        final Date expirationTime = claimsSet.getExpirationTime();
-        validateExpiration(expirationTime);
-
-        final SpiffeId spiffeId = getSpiffeIdOfSubject(claimsSet);
-        final JwtBundle jwtBundle = jwtBundleSource.getBundleForTrustDomain(spiffeId.getTrustDomain());
-
-        final String keyId = getKeyId(signedJwt.getHeader());
-        final PublicKey jwtAuthority = jwtBundle.findJwtAuthority(keyId);
-
-        verifySignature(signedJwt, jwtAuthority, algorithm, keyId);
-
-        final HashSet<String> claimAudience = new HashSet<>(claimsSet.getAudience());
-
-        return new JwtSvid(spiffeId, claimAudience, issuedAt, expirationTime, claimsSet.getClaims(), token, hint);
+    public static JwtSvid parseAndValidate(String token, BundleSource<JwtBundle> jwtBundleSource, Set<String> audience, String hint) throws JwtSvidException, BundleNotFoundException, AuthorityNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -201,9 +152,7 @@ public class JwtSvid {
      * @throws IllegalArgumentException when the token cannot be parsed
      */
     public static JwtSvid parseInsecure(String token, Set<String> audience) throws JwtSvidException {
-        Objects.requireNonNull(token, "token must not be null");
-        Objects.requireNonNull(audience, "audience must not be null");
-        return parseInsecure(token, audience, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -223,31 +172,7 @@ public class JwtSvid {
      * @throws IllegalArgumentException when the token cannot be parsed
      */
     public static JwtSvid parseInsecure(String token, Set<String> audience, final String hint) throws JwtSvidException {
-        Objects.requireNonNull(token, "token must not be null");
-        Objects.requireNonNull(audience, "audience must not be null");
-        if (StringUtils.isBlank(token)) {
-            throw new IllegalArgumentException("token cannot be blank");
-        }
-
-        final SignedJWT signedJwt = getSignedJWT(token);
-        validateTypeHeader(signedJwt.getHeader());
-
-        parseAlgorithm(signedJwt.getHeader().getAlgorithm());
-
-        final JWTClaimsSet claimsSet = getJwtClaimsSet(signedJwt);
-        validateAudience(claimsSet.getAudience(), audience);
-
-        final Date issuedAt = claimsSet.getIssueTime();
-
-        final Date expirationTime = claimsSet.getExpirationTime();
-        validateExpiration(expirationTime);
-
-        SpiffeId spiffeId;
-        spiffeId = getSpiffeIdOfSubject(claimsSet);
-
-        final HashSet<String> claimAudience = new HashSet<>(claimsSet.getAudience());
-
-        return new JwtSvid(spiffeId, claimAudience, issuedAt, expirationTime, claimsSet.getClaims(), token, hint);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -257,7 +182,7 @@ public class JwtSvid {
      * @return the token as String
      */
     public String marshal() {
-        return token;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -266,12 +191,11 @@ public class JwtSvid {
      * @return a copy of the expiration date time of the JWT SVID
      */
     public Date getExpiry() {
-        // defensive copy to prevent exposing a mutable object
-        return new Date(expiry.getTime());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Date getIssuedAt() {
-        return new Date(issuedAt.getTime());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -280,16 +204,15 @@ public class JwtSvid {
      * @return the SVID hint
      */
     public String getHint() {
-        return hint;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public SpiffeId getSpiffeId() {
-        return spiffeId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getToken() {
-        return token;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -298,7 +221,7 @@ public class JwtSvid {
      * @return the map of claims
      */
     public Map<String, Object> getClaims() {
-        return Collections.unmodifiableMap(claims);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -307,7 +230,7 @@ public class JwtSvid {
      * @return the Set of audiences
      */
     public Set<String> getAudience() {
-        return Collections.unmodifiableSet(audience);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static JWTClaimsSet getJwtClaimsSet(final SignedJWT signedJwt) {
@@ -338,7 +261,6 @@ public class JwtSvid {
         } catch (ClassCastException | JOSEException e) {
             throw new JwtSvidException(String.format("Error verifying signature with the authority with keyId=%s", keyId), e);
         }
-
         if (!verify) {
             throw new JwtSvidException(String.format("Signature invalid: cannot be verified with the authority with keyId=%s", keyId));
         }
@@ -371,7 +293,6 @@ public class JwtSvid {
         if (expirationTime == null) {
             throw new JwtSvidException("Token missing expiration claim");
         }
-
         if (expirationTime.before(new Date())) {
             throw new JwtSvidException("Token has expired");
         }
@@ -382,13 +303,11 @@ public class JwtSvid {
         if (StringUtils.isBlank(subject)) {
             throw new JwtSvidException("Token missing subject claim");
         }
-
         try {
             return SpiffeId.parse(subject);
         } catch (InvalidSpiffeIdException e) {
             throw new JwtSvidException(String.format("Subject %s cannot be parsed as a SPIFFE ID", subject), e);
         }
-
     }
 
     // expected audiences must be a subset of the audience claim in the token
@@ -405,7 +324,6 @@ public class JwtSvid {
         if (algorithm == null) {
             throw new JwtSvidException("JWT header 'alg' is required");
         }
-
         try {
             return JwtSignatureAlgorithm.parse(algorithm.getName());
         } catch (IllegalArgumentException e) {

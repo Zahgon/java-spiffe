@@ -3,11 +3,9 @@ package io.spiffe.workloadapi;
 import io.spiffe.exception.SocketEndpointAddressException;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.validator.routines.InetAddressValidator;
-
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Objects;
-
 import static io.spiffe.workloadapi.AddressScheme.UNIX_SCHEME;
 
 /**
@@ -17,6 +15,7 @@ import static io.spiffe.workloadapi.AddressScheme.UNIX_SCHEME;
  * @see <a href="https://github.com/spiffe/spiffe/blob/master/standards/SPIFFE_Workload_Endpoint.md#4-locating-the-endpoint">SPIFFE Workload Endpoint Standard</a>
  */
 public class Address {
+
     /**
      * Environment variable holding the default Workload API address.
      */
@@ -33,12 +32,7 @@ public class Address {
      * @throws IllegalStateException is the Environment variable is not set
      */
     public static String getDefaultAddress() {
-        String address = System.getenv(Address.SOCKET_ENV_VARIABLE);
-        if (StringUtils.isBlank(address)) {
-            String error = String.format("Endpoint Socket Address Environment Variable is not set: %s", SOCKET_ENV_VARIABLE);
-            throw new IllegalStateException(error);
-        }
-        return address;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -64,18 +58,7 @@ public class Address {
      * @see <a href="https://github.com/spiffe/spiffe/blob/master/standards/SPIFFE_Workload_Endpoint.md#4-locating-the-endpoint">SPIFFE Workload Endpoint Standard</a>
      */
     public static URI parseAddress(String address) throws SocketEndpointAddressException {
-        Objects.requireNonNull(address, "address must not be null");
-
-        final URI parsedAddress = parseUri(address);
-        final AddressScheme scheme = getScheme(parsedAddress);
-
-        if (scheme == UNIX_SCHEME) {
-            validateUnixAddress(parsedAddress);
-        } else {
-            validateTcpAddress(parsedAddress);
-        }
-
-        return parsedAddress;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static URI parseUri(final String address) throws SocketEndpointAddressException {
@@ -104,22 +87,18 @@ public class Address {
             String error = "Workload endpoint unix socket URI must not be opaque: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
         }
-
         if (StringUtils.isNotBlank(parsedAddress.getRawAuthority())) {
             String error = "Workload endpoint unix socket URI must not include authority component: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
         }
-
         if (hasEmptyPath(parsedAddress.getPath())) {
             String error = "Workload endpoint unix socket path cannot be blank: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
         }
-
         if (StringUtils.isNotBlank(parsedAddress.getRawQuery())) {
             String error = "Workload endpoint unix socket URI must not include query values: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
         }
-
         if (StringUtils.isNotBlank(parsedAddress.getFragment())) {
             String error = "Workload endpoint unix socket URI must not include a fragment: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
@@ -131,39 +110,32 @@ public class Address {
             String error = "Workload endpoint tcp socket URI must not be opaque: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
         }
-
         if (StringUtils.isNotBlank(parsedAddress.getUserInfo())) {
             String error = "Workload endpoint tcp socket URI must not include user info: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
         }
-
         if (StringUtils.isBlank(parsedAddress.getHost())) {
             final String error = "Workload endpoint tcp socket URI must include a host: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
         }
-
         if (StringUtils.isNotBlank(parsedAddress.getPath())) {
             String error = "Workload endpoint tcp socket URI must not include a path: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
         }
-
         if (StringUtils.isNotBlank(parsedAddress.getRawQuery())) {
             String error = "Workload endpoint tcp socket URI must not include query values: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
         }
-
         if (StringUtils.isNotBlank(parsedAddress.getFragment())) {
             String error = "Workload endpoint tcp socket URI must not include a fragment: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
         }
-
         boolean ipValid;
         ipValid = InetAddressValidator.getInstance().isValid(parsedAddress.getHost());
         if (!ipValid) {
             String error = "Workload endpoint tcp socket URI host component must be an IP:port: %s";
             throw new SocketEndpointAddressException(String.format(error, parsedAddress));
         }
-
         int port = parsedAddress.getPort();
         if (port == -1) {
             final String error = "Workload endpoint tcp socket URI host component must include a port: %s";

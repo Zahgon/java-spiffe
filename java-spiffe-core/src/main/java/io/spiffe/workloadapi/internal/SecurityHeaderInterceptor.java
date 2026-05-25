@@ -20,14 +20,7 @@ public class SecurityHeaderInterceptor implements ClientInterceptor {
      * Intercepts the call to the Workload API and adds the required security header.
      */
     @Override
-    public <R,S> ClientCall<R,S> interceptCall(MethodDescriptor<R,S> method, CallOptions callOptions, Channel next) {
-        return new ForwardingClientCall.SimpleForwardingClientCall<R,S>(next.newCall(method, callOptions)) {
-            @Override
-            public void start(Listener<S> responseListener, Metadata headers) {
-                Metadata.Key<String> headerKey = Metadata.Key.of(SECURITY_HEADER, Metadata.ASCII_STRING_MARSHALLER);
-                headers.put(headerKey, "true");
-                super.start(new ForwardingClientCallListener.SimpleForwardingClientCallListener<S>(responseListener) {}, headers);
-            }
-        };
+    public <R, S> ClientCall<R, S> interceptCall(MethodDescriptor<R, S> method, CallOptions callOptions, Channel next) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

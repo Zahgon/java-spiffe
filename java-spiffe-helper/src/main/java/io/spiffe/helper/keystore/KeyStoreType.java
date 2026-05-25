@@ -5,42 +5,30 @@ package io.spiffe.helper.keystore;
  */
 public enum KeyStoreType {
 
-   JKS("jks"),
+    JKS("jks"), PKCS12("pkcs12");
 
-   PKCS12("pkcs12");
+    private final String value;
 
-   private final String value;
+    KeyStoreType(final String value) {
+        this.value = value;
+    }
 
-   KeyStoreType(final String value) {
-      this.value = value;
-   }
+    public String value() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-   public String value() {
-      return value;
-   }
+    public static KeyStoreType getDefaultType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-   public static KeyStoreType getDefaultType() {
-      return PKCS12;
-   }
-
-   /**
-    * Parses an object to a KeyStoreType
-    *
-    * @param type an object representing a keystore type
-    * @return an instance of a KeyStoreType
-    * @throws IllegalArgumentException if the keystore type is unknown
-    */
-   public static KeyStoreType parse(final Object type) {
-      KeyStoreType keyStoreType = null;
-      if (String.valueOf(type).equalsIgnoreCase(JKS.value)) {
-         keyStoreType = JKS;
-      } else if (String.valueOf(type).equalsIgnoreCase(PKCS12.value)) {
-         keyStoreType = PKCS12;
-      }
-
-      if (keyStoreType == null) {
-         throw new IllegalArgumentException(String.format("KeyStore type not supported: %s", type));
-      }
-      return keyStoreType;
-   }
+    /**
+     * Parses an object to a KeyStoreType
+     *
+     * @param type an object representing a keystore type
+     * @return an instance of a KeyStoreType
+     * @throws IllegalArgumentException if the keystore type is unknown
+     */
+    public static KeyStoreType parse(final Object type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }
